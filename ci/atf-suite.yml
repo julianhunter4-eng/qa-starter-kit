@@ -1,0 +1,88 @@
+# Template: runs one ATF suite on a ServiceNow instance through the CI/CD API.
+# A failing suite fails this check, and branch protection can then block the merge.
+#
+# To use it, copy this file to .github/workflows/atf-suite.yml in the repo that should run it.
+# It lives in ci/ here so it never runs inside the kit itself.
+#
+# Repository secrets (Settings > Secrets and variables > Actions > Secrets):
+#   SN_INSTANCE_URL   https://<instance>.service-now.com
+#   SN_CI_USER        a web-service-only user with sn_cicd.sys_ci_automation + atf_test_designer
+#   SN_CI_PASSWORD    that user's password (typed into GitHub by a person, never committed)
+# Repository variable (Settings > Secrets and variables > Actions > Variables):
+#   ATF_SUITE_SYS_ID  sys_id of the ATF suite to run (server-side tests only: no browser on a runner)
+name: ATF suite
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  SUITE_SYS_ID: ${{ vars.ATF_SUITE_SYS_ID }}
+
+jobs:
+  atf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Start the ATF suite
+        id: start
+        env:
+          SN: ${{ secrets.SN_INSTANCE_URL }}
+          U: ${{ secrets.SN_CI_USER }}
+          PW: ${{ secrets.SN_CI_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [ -n "$SUITE_SYS_ID" ] || { echo "::error::Set the repository variable ATF_SUITE_SYS_ID"; exit 1; }
+          resp=$(curl -sS -f -X POST -u "$U:$PW" -H 'Accept: application/json' \
+            "$SN/api/sn_cicd/testsuite/run?test_suite_sys_id=$SUITE_SYS_ID") || {
+              echo "::error::Could not start the suite. Is the instance awake and are the secrets right?"; exit 1; }
+          id=$(echo "$resp" | jq -r '.result.links.progress.id')
+          [ -n "$id" ] && [ "$id" != "null" ] || { echo "::error::No progress id in response: $resp"; exit 1; }
+          echo "progress_id=$id" >> "$GITHUB_OUTPUT"
+          echo "Started suite run, progress id $id"
+
+      - name: Wait for the result
+        id: wait
+        env:
+          SN: ${{ secrets.SN_INSTANCE_URL }}
+          U: ${{ secrets.SN_CI_USER }}
+          PW: ${{ secrets.SN_CI_PASSWORD }}
+          PID: ${{ steps.start.outputs.progress_id }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 90); do
+            p=$(curl -sS -f -u "$U:$PW" -H 'Accept: application/json' "$SN/api/sn_cicd/progress/$PID")
+            status=$(echo "$p" | jq -r '.result.status')          # 0 pending, 1 running, 2 success, 3 failed, 4 canceled
+            echo "status=$(echo "$p" | jq -r '.result.status_label') $(echo "$p" | jq -r '.result.percent_complete')%"
+            if [ "$status" -ge 2 ]; then
+              echo "results_id=$(echo "$p" | jq -r '.result.links.results.id')" >> "$GITHUB_OUTPUT"
+              break
+            fi
+            sleep 10
+          done
+
+      - name: Report and pass/fail
+        env:
+          SN: ${{ secrets.SN_INSTANCE_URL }}
+          U: ${{ secrets.SN_CI_USER }}
+          PW: ${{ secrets.SN_CI_PASSWORD }}
+          RID: ${{ steps.wait.outputs.results_id }}
+        run: |
+          set -euo pipefail
+          [ -n "${RID:-}" ] && [ "$RID" != "null" ] || { echo "::error::Suite did not finish in time"; exit 1; }
+          r=$(curl -sS -f -u "$U:$PW" -H 'Accept: application/json' "$SN/api/sn_cicd/testsuite/results/$RID")
+          status=$(echo "$r" | jq -r '.result.test_suite_status')
+          {
+            echo "## ATF: $(echo "$r" | jq -r '.result.test_suite_name')"
+            echo ""
+            echo "| Result | Passed | Failed | Errors | Skipped | Duration |"
+            echo "|---|---|---|---|---|---|"
+            echo "| **$status** | $(echo "$r" | jq -r '.result.rolledup_test_success_count') | $(echo "$r" | jq -r '.result.rolledup_test_failure_count') | $(echo "$r" | jq -r '.result.rolledup_test_error_count') | $(echo "$r" | jq -r '.result.rolledup_test_skip_count') | $(echo "$r" | jq -r '.result.test_suite_duration') |"
+            echo ""
+            echo "Suite result on the instance: $SN/sys_atf_test_suite_result.do?sys_id=$RID"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Suite status: $status"
+          [ "$status" = "success" ] || { echo "::error::ATF suite $status. Open the suite result on the instance for step details."; exit 1; }

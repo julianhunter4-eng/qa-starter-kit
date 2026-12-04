@@ -1,0 +1,26 @@
+{
+  "name": "QA Test - High Risk Change Needs Justification - Server",
+  "description": "Checks that the rule can't be bypassed off the form: a High-risk Normal change inserted by script without a Justification is rejected, and one with a Justification saves. Covers AC4 of STRY-SAMPLE-003. Runs headless, so it is the CI smoke test.",
+  "steps": [
+    {
+      "config": "Impersonate",
+      "inputs": {
+        "user": "<sys_id of an active itil user>"
+      }
+    },
+    {
+      "config": "Run Server Side Script",
+      "inputs": {
+        "jasmine_version": "3.1",
+        "script": "(function(outputs, steps, params, stepResult, assertEqual) {\n\n    // NEGATIVE: a High-risk Normal change with no Justification must not save (AC4)\n    var marker = 'ATF-NEG-' + gs.generateGUID();   // unique, so we can search for it\n\n    var gr = new GlideRecord('change_request');\n    gr.initialize();\n    gr.setValue('type', 'normal');\n    gr.setValue('risk', '2');                       // High\n    gr.setValue('short_description', marker);\n    // Justification deliberately left empty\n    var id = gr.insert();\n\n    var check = new GlideRecord('change_request');  // fresh read from the database\n    check.addQuery('short_description', marker);\n    check.query();\n    var saved = check.hasNext();\n\n    assertEqual({ name: 'No change saved without Justification', shouldbe: false, value: saved });\n    stepResult.setOutputMessage(saved ?\n        'FAIL: High-risk change without Justification was saved (' + id + ')' :\n        'PASS: High-risk change without Justification was blocked');\n    return !saved;\n\n})(outputs, steps, params, stepResult, assertEqual);"
+      }
+    },
+    {
+      "config": "Run Server Side Script",
+      "inputs": {
+        "jasmine_version": "3.1",
+        "script": "(function(outputs, steps, params, stepResult, assertEqual) {\n\n    // POSITIVE: the same change WITH a Justification must save (AC4).\n    // Proves the rule doesn't block everything.\n    var just = 'ATF: badge reader firmware update at HQ';\n\n    var gr = new GlideRecord('change_request');\n    gr.initialize();\n    gr.setValue('type', 'normal');\n    gr.setValue('risk', '2');\n    gr.setValue('short_description', 'ATF-POS high risk change');\n    gr.setValue('justification', just);\n    var id = gr.insert();\n\n    var check = new GlideRecord('change_request');  // fresh read from the database\n    if (!id || !check.get(id)) {\n        stepResult.setOutputMessage('FAIL: High-risk change WITH Justification was not saved');\n        return false;\n    }\n    assertEqual({ name: 'Risk is High',        shouldbe: '2',  value: check.getValue('risk') });\n    assertEqual({ name: 'Justification saved', shouldbe: just, value: check.getValue('justification') });\n\n    outputs.record_id = id;\n    stepResult.setOutputMessage('PASS: ' + check.getValue('number') + ' saved with a Justification');\n    return true;\n\n})(outputs, steps, params, stepResult, assertEqual);"
+      }
+    }
+  ]
+}

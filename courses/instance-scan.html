@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instance Scan Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient senior dev coaching one person before an interview; plain, exact, no hype.
+   IDEA: a code-review report printed by a scanner: checks sweep rows of records, findings get flagged.
+   PICTURE: live scan of your change_request records, beam passing, two rows flagged, PDI category counts beside it.
+   COLOUR and TYPE: ice #dff1f7 ground, ink #06222e, hot pink #ff2e7e for findings only; Space Grotesk 500 + Inter.
+   LAYOUT: title over a wide scan panel; modules as calm bands with a sticky row of links; quiz at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b7d6e1,#1c4b5d);--mute:light-dark(#3d5c68,#9fc3d0);--hot:#ff2e7e;--ok:light-dark(#0b7a55,#5fe0b0);--deep:light-dark(#06222e,#03161e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:1.4em}
+p,li{max-width:70ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.band.alt{background:var(--card)}
+.lede{font-size:17px;color:var(--mute);max-width:62ch}
+.scroll{overflow-x:auto}pre{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,monospace}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+nav.toc{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--deep);color:#dff1f7;white-space:nowrap}
+nav.toc a{flex:none;text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px}
+nav.toc a:hover,nav.toc a:focus-visible{background:#ff2e7e;color:#fff;outline:none}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+/* scan picture */
+.scan{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:24px}
+.panel{background:var(--deep);color:#dff1f7;border-radius:14px;padding:18px;position:relative;overflow:hidden}
+.panel h3{margin:0 0 12px;font-size:15px;color:#9fc3d0;font-family:Inter,sans-serif;font-weight:600}
+.rows{position:relative}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid #1c4b5d;font-size:14px}
+.row .t{color:#9fc3d0;font:12px ui-monospace,Menlo,monospace}
+.row .flag{font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap;background:#123b4b;color:#9fc3d0}
+.row.hit .flag{background:var(--hot);color:#fff}
+.row.hit .n{color:#fff}
+.beam{position:absolute;left:0;right:0;height:38px;top:0;background:linear-gradient(180deg,transparent,rgba(255,46,126,.28),transparent);border-top:1px solid rgba(255,46,126,.7);pointer-events:none;animation:sweep 6s linear infinite}
+@keyframes sweep{from{transform:translateY(-38px)}to{transform:translateY(330px)}}
+@media(prefers-reduced-motion:reduce){.beam{display:none}}
+.bars .b{margin:10px 0}.bars .l{display:flex;justify-content:space-between;font-size:14px}
+.bars .track{height:10px;background:#123b4b;border-radius:6px;margin-top:4px}
+.bars .fill{height:100%;border-radius:6px;background:#dff1f7}.bars .b:first-child .fill{background:var(--hot)}
+.big{font:700 clamp(36px,5vw,48px)/1 "Space Grotesk",sans-serif}
+.src{font-size:13px;color:#9fc3d0;margin-top:12px}
+@media(max-width:760px){.scan{grid-template-columns:minmax(0,1fr)}}
+/* content */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.band.alt .box{background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.lab{border-left:4px solid var(--hot);padding:4px 0 4px 16px;margin:22px 0}
+.lab ol{padding-left:1.2em}
+.say{background:var(--deep);color:#dff1f7;border-radius:12px;padding:16px 18px;margin:12px 0}
+.say b{color:#ff8fb6}
+.codewrap{position:relative}.copy{position:absolute;top:8px;right:8px;font:600 13px Inter,sans-serif;padding:8px 12px;border-radius:8px;border:0;background:#ff2e7e;color:#fff;cursor:pointer;min-height:36px}
+pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12px}
+.done{display:flex;gap:10px;align-items:center;margin-top:18px;font-weight:600;cursor:pointer;min-height:44px}
+.done input{width:22px;height:22px;accent-color:#ff2e7e}
+.note{font-size:14px;color:var(--mute)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+.band.alt .q{background:var(--bg)}
+.q p{margin:0 0 10px;font-weight:600}
+.opts{display:grid;gap:8px}
+.opts button{font:15px Inter,sans-serif;text-align:left;padding:11px 14px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.opts button:focus-visible{outline:3px solid var(--hot)}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.opts button.wrong{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,transparent)}
+.why{margin-top:10px;font-size:15px}
+.score{font:500 22px "Space Grotesk",sans-serif}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.row{grid-template-columns:minmax(0,1fr) auto}.row .t{grid-column:1/-1}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<h1>Instance Scan: code review that runs itself</h1>
+<p class="lede">A hands-on course built on a personal developer instance and the change-risk example in this kit. ATF proves your rule <em>works</em>. Instance Scan proves it was <em>built well</em>. About 80 minutes, six modules, labs you run yourself, and a quiz.</p>
+
+<div class="scan" aria-label="Illustration: a scan passing over change_request records and flagging findings">
+  <div class="panel">
+    <h3>A suite scan passing over records like the ones you build</h3>
+    <div class="rows" id="rows"><div class="beam"></div></div>
+  </div>
+  <div class="panel">
+    <h3>Your PDI today</h3>
+    <div class="big">372</div><div>active checks</div>
+    <div class="bars" id="bars"></div>
+    <div class="src">Read from scan_check on the practice PDI, 4 Dec 2026. Nightly scans finish at about 23:00; 7,882 findings are open.</div>
+  </div>
+</div>
+<p class="note">The flagged rows in the picture are examples of what a check would catch, not real findings from your instance.</p>
+</div></header>
+
+<nav class="toc scroll" aria-label="Modules">
+<a href="#m1">1 What it is</a><a href="#m2">2 Vocabulary</a><a href="#m3">3 Ways to scan</a><a href="#m4">4 Reading findings</a><a href="#m5">5 Write a check</a><a href="#m6">6 In the pipeline</a><a href="#quiz">Quiz</a>
+</nav>
+
+<section class="band" id="m1"><div class="wrap">
+<h2>1. Instance Scan checks how things are built; ATF checks what they do</h2>
+<p>Instance Scan is ServiceNow's built-in static analysis. It reads configuration records and scripts (Business Rules, Script Includes, ACLs, system properties, tables) and compares them with rules called <b>checks</b>. Nothing is executed and no test data is created. It's the ServiceNow version of a linter plus a config auditor.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Question</th><th>ATF</th><th>Instance Scan</th></tr></thead>
+<tbody>
+<tr><td>What it answers</td><td>Does the change behave correctly?</td><td>Is the change built safely and to best practice?</td></tr>
+<tr><td>How</td><td>Runs steps: opens forms, inserts records, asserts results</td><td>Reads records and code, matches them against checks</td></tr>
+<tr><td>Your demo</td><td>T1 fails at step 5, then passes 9/9 after the fix</td><td>Would flag a Business Rule that calls <code>current.update()</code> or a UI Policy with no conditions</td></tr>
+<tr><td>Speed</td><td>Seconds to minutes, needs a runner for form tests</td><td>Fast, headless, no browser needed</td></tr>
+<tr><td>Typical failure</td><td>"Expected field to be mandatory"</td><td>"Insecure GlideRecord call" (one of your PDI's High checks)</td></tr>
+</tbody></table></div>
+<p>They are partners, not rivals: a change can pass every ATF test and still be hard to upgrade, slow, or insecure. The usual quality gate runs both, scan first because it is cheaper.</p>
+<label class="done"><input type="checkbox" data-k="m1"> I can explain the difference in two sentences</label>
+</div></section>
+
+<section class="band alt" id="m2"><div class="wrap">
+<h2>2. Six words and you can read any scan</h2>
+<div class="grid2">
+<div class="box"><h3>Check</h3><p>One rule, such as "Insecure GlideRecord Calls". Has a category, a priority, a description and a resolution. Table: <code>scan_check</code>.</p></div>
+<div class="box"><h3>Check type</h3><p><b>Table Check</b> (filter on one table, optional script per record), <b>Column Type Check</b> (every field of a type, such as all script fields), <b>Script Only Check</b> (free script), <b>Linter Check</b> (walks the parsed JavaScript). Your PDI has 281 Script Only, 84 Table and 7 Column Type checks active.</p></div>
+<div class="box"><h3>Suite</h3><p>A named group of checks you run together. Your PDI ships 14, including "Scoped App Definitions", "Instance Security Hardening Settings" and two "ATF Health Check" suites. Table: <code>scan_check_suite</code>.</p></div>
+<div class="box"><h3>Scan result</h3><p>One run of a scan: what was scanned, when, its state. Your nightly ones are type "Instance Scan", state Complete. Table: <code>scan_result</code>.</p></div>
+<div class="box"><h3>Finding</h3><p>One record that broke one check, linked to the source record so you can open it. Table: <code>scan_finding</code>.</p></div>
+<div class="box"><h3>Category and priority</h3><p>Categories: Security, Performance, Upgradability, Manageability, User Experience. Priority 1 Critical to 4 Low. Triage on these two.</p></div>
+</div>
+<label class="done"><input type="checkbox" data-k="m2"> I can name the four check types</label>
+</div></section>
+
+<section class="band" id="m3"><div class="wrap">
+<h2>3. Scan the whole instance, one suite, or just your change</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Scan</th><th>What it covers</th><th>When you'd use it</th></tr></thead>
+<tbody>
+<tr><td>Full scan</td><td>Every active check against the whole instance</td><td>Health checks, the nightly job you already have</td></tr>
+<tr><td>Suite scan</td><td>One suite against the instance</td><td>A focused audit, such as security hardening</td></tr>
+<tr><td>Point scan</td><td>Every applicable check against one record</td><td>"Is the Business Rule I just wrote OK?"</td></tr>
+<tr><td>Update set scan</td><td>A suite against the records in one or more update sets</td><td>Before promoting a story's update set</td></tr>
+<tr><td>Scoped app scan</td><td>A suite against one scoped application</td><td>Before publishing an app or Store submission</td></tr>
+</tbody></table></div>
+<p>The point and update-set scans are the ones that matter for a developer's daily loop: they only report on <b>what you changed</b>, so you aren't buried under the 7,882 findings the instance already has.</p>
+<label class="done"><input type="checkbox" data-k="m3"> I know which scan to run before promoting an update set</label>
+</div></section>
+
+<section class="band alt" id="m4"><div class="wrap">
+<h2>4. Reading findings: triage, don't boil the ocean</h2>
+<p>Your PDI has 7,882 open findings. That is normal: a PDI is full of demo data and out-of-box settings, and 302 of the 372 active checks are Security checks from the Security Center suites. The skill is not fixing them all, it's deciding what matters.</p>
+<ol>
+<li><b>New before old.</b> Gate on findings in <em>your</em> update set or app. Old debt goes on a backlog.</li>
+<li><b>Priority first.</b> Critical and High block; Moderate and Low get a ticket or a reason.</li>
+<li><b>Open the source record.</b> Each finding links to it. Read the check's description and resolution.</li>
+<li><b>Fix, or document an exception.</b> Some findings are deliberate. Write down why, so the next reviewer doesn't relitigate it.</li>
+<li><b>Rescan.</b> Same as fail-first in ATF: prove the finding is gone.</li>
+</ol>
+<div class="lab"><h3>Lab A: look around (read-only, 15 min)</h3><ol>
+<li>In the practice PDI, filter the navigator for <b>Instance Scan</b>. Open <b>Checks</b>; group the list by Category, then by Priority. Compare with the bars at the top of this page.</li>
+<li>Open "Insecure GlideRecord Calls". Read its description, resolution and script. Note its type: Script Only Check.</li>
+<li>Open <b>Suites</b> → "ATF Health Check: ATF Core". Which checks does it hold? This is a scan <em>about</em> your ATF setup.</li>
+<li>Open <b>Scan Results</b> and the newest nightly run. Open one finding end to end and follow its link to the source record. (On the practice instance, the nightly scan flagged the CI service user for roles assigned directly instead of through a group.)</li>
+<li>Compare with a run that has hundreds of findings: group them by Check and see which checks make the noise.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-k="m4"> I did Lab A</label>
+</div></section>
+
+<section class="band" id="m5"><div class="wrap">
+<h2>5. Write a check from a mistake you've actually made</h2>
+<p>Custom checks turn your team's lessons into rules. Your atf-from-story skill already has a list of platform gotchas; a check does the same job for code. Two good first checks:</p>
+<div class="grid2">
+<div class="box"><h3>Table Check</h3><p>"Business Rule calls current.update()": table <code>sys_script</code>, condition Active is true. Script below flags each matching record.</p></div>
+<div class="box"><h3>Table Check, no script</h3><p>"UI Policy with no conditions": table <code>sys_ui_policy</code>, condition Active is true AND Conditions is empty. With no script, every matching record becomes a finding.</p></div>
+</div>
+<div class="codewrap"><button class="copy" type="button">Copy</button>
+<pre><code>(function (engine) {
+    // engine.current is the record being scanned (one sys_script row)
+    var script = engine.current.getValue('script') || '';
+    if (script.indexOf('current.update()') > -1) {
+        engine.finding.increment();   // record one finding against this Business Rule
+    }
+})(engine);</code></pre></div>
+<p class="note">Check the script template the form gives you when you pick the type: the <code>engine</code> object is standard, but compare it with an out-of-box Table Check on your version before relying on it.</p>
+<div class="lab"><h3>Lab B: write it, then prove it (you build this yourself, 25 min)</h3><ol>
+<li>Instance Scan → Checks → New → <b>Table Check</b>. Name "QA Check - BR calls current.update()", category Performance, priority 2 - High, table sys_script, condition Active is true, Advanced on, paste the script.</li>
+<li>Write the description and resolution: "Calling current.update() in a Business Rule saves the record again and can recurse. In a before rule, set fields on current; in an after rule, use a separate GlideRecord."</li>
+<li><b>Fail first:</b> create a throwaway BR "QA Test BR - scan bait" on change_request, Active on but Insert and Update both unticked (so it never fires), with <code>current.update();</code> in its script. Run a point scan on it. Expect one finding.</li>
+<li><b>Pass:</b> remove the line, rescan, expect zero. Then delete the bait BR.</li>
+<li>Point-scan your demo Business Rule "Block High risk change w/o Justification" next time it exists. It should come back clean.</li>
+</ol></div>
+<p>Same loop as your ATF demo: fail first, fix, pass. That's the story to tell.</p>
+<label class="done"><input type="checkbox" data-k="m5"> I wrote a custom check and saw it fail and pass</label>
+</div></section>
+
+<section class="band alt" id="m6"><div class="wrap">
+<h2>6. Put the scan in front of ATF in your GitHub pipeline</h2>
+<p>The CI/CD API you already use for ATF also starts scans. Each call returns a progress id that you poll at <code>/api/sn_cicd/progress/{id}</code>, exactly as your workflow does now.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Endpoint (POST)</th><th>Scans</th></tr></thead>
+<tbody>
+<tr><td><code>/api/sn_cicd/instance_scan/full_scan</code></td><td>Whole instance</td></tr>
+<tr><td><code>/api/sn_cicd/instance_scan/point_scan?target_table=…&amp;target_sys_id=…</code></td><td>One record</td></tr>
+<tr><td><code>/api/sn_cicd/instance_scan/suite_scan/{suite_sys_id}/update_sets</code></td><td>A suite against update sets you name in the body</td></tr>
+<tr><td><code>/api/sn_cicd/instance_scan/suite_scan/{suite_sys_id}/scoped_apps</code></td><td>A suite against scoped apps you name in the body</td></tr>
+</tbody></table></div>
+<p>A sketch of the extra job in <code>.github/workflows/atf-ci.yml</code>, running before the ATF step:</p>
+<div class="codewrap"><button class="copy" type="button">Copy</button>
+<pre><code>      - name: Point scan the Justification Business Rule
+        run: |
+          RESP=$(curl -s -X POST -u "$SN_CI_USER:$SN_CI_PASSWORD" -H 'Accept: application/json' \
+            "$SN_INSTANCE_URL/api/sn_cicd/instance_scan/point_scan?target_table=sys_script&amp;target_sys_id=$BR_SYS_ID")
+          echo "$RESP" | jq .
+          # then poll /api/sn_cicd/progress/{id} like the ATF step,
+          # read the findings and fail the job on any Critical or High</code></pre></div>
+<p class="note">Not built yet, and nothing here changes your instance. Your CI user may need an extra role to start scans; that's a role change, so it's your call before anyone adds it.</p>
+<label class="done"><input type="checkbox" data-k="m6"> I can sketch where the scan goes in the pipeline</label>
+</div></section>
+
+<section class="band alt" id="quiz"><div class="wrap">
+<h2>Quiz: eight questions</h2>
+<p class="score" id="score">0 of 8 answered</p>
+<div id="qs"></div>
+<button class="copy" style="position:static;margin-top:8px" type="button" id="reset">Start the quiz again</button>
+</div></section>
+
+<footer class="band"><div class="wrap note">Built Dec 2026 on a personal developer instance. The numbers are from that instance (read-only queries) and will differ on yours; the endpoints and check script follow ServiceNow's documented patterns, so confirm field labels on your release.</div></footer>
+
+<script>
+{
+const recs=[["sys_script","Block High risk change w/o Justification",""],["sys_ui_policy","Change - High risk Normal requires Justification",""],["sys_script","Sync CAB date (calls current.update())","Performance"],["sys_script_include","ChangeRiskUtils",""],["sys_security_acl","change_request.justification write",""],["sys_ui_policy","Old policy with no conditions","Manageability"],["sys_script","Set default assignment group",""]];
+const rows=document.getElementById('rows');
+rows.insertAdjacentHTML('beforeend',recs.map(r=>`<div class="row${r[2]?' hit':''}"><span class="t">${r[0]}</span><span class="n">${r[1]}</span><span class="flag">${r[2]?'Finding: '+r[2]:'clean'}</span></div>`).join(''));
+const cats=[["Security",302],["Manageability",43],["User Experience",10],["Performance",9],["Upgradability",8]];
+document.getElementById('bars').innerHTML=cats.map(c=>`<div class="b"><div class="l"><span>${c[0]}</span><span>${c[1]}</span></div><div class="track"><div class="fill" style="width:${(c[1]/302*100).toFixed(1)}%"></div></div></div>`).join('');
+
+let store={};try{store=JSON.parse(localStorage.getItem('isc')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('isc',JSON.stringify(store))}catch(e){}};
+document.querySelectorAll('.done input').forEach(i=>{i.checked=!!store[i.dataset.k];i.addEventListener('change',()=>{store[i.dataset.k]=i.checked;save()})});
+
+document.querySelectorAll('.codewrap .copy').forEach(b=>b.addEventListener('click',async()=>{const t=b.nextElementSibling.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1600)}));
+
+const Q=[
+["You wrote a before Business Rule that calls current.update(). Which tool flags it without running anything?",["ATF","Instance Scan","The Client Test Runner"],1,"Instance Scan reads the script statically. ATF would only notice if a test happened to trip over the side effect."],
+["T1 passes 9/9. A suite scan of the same update set reports one High finding. What do you do?",["Ship it: the tests pass","Fix it or document an exception before promoting","Delete the check"],1,"Passing tests prove behaviour, not build quality. Gate on new Critical and High findings, and write down any deliberate exception."],
+["Which check type flags every active UI Policy whose Conditions field is empty, with no script?",["Table Check","Linter Check","Script Only Check"],0,"A Table Check with a filter on sys_ui_policy turns each matching record into a finding."],
+["On your PDI, which category holds most of the active checks?",["Performance","Upgradability","Security"],2,"302 of 372 active checks are Security, mostly from the Security Center suites."],
+["You want findings only for the records in your story's update set. Which scan?",["Full scan","Suite scan on the update set","Point scan on change_request"],1,"An update-set scan reports only on what the change contains, so old instance debt doesn't drown it."],
+["What does a point scan cover?",["One record","One table","One suite"],0,"A point scan runs every applicable check against a single record, such as the Business Rule you just wrote."],
+["In your GitHub pipeline, where does the scan go?",["After ATF, only nightly","Before ATF, gating on new Critical and High","Instead of ATF"],1,"Scanning is cheap and needs no runner, so it fails fast before the slower ATF suite. It complements ATF, it doesn't replace it."],
+["In a Table Check script, what does engine.finding.increment() do?",["Deletes the record","Raises the check's priority","Records a finding for the current record"],2,"engine.current is the record being scanned; increment() adds one finding against it."]
+];
+const qs=document.getElementById('qs');
+const ans=store.quiz||{};
+function render(){
+qs.innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>{let c='';if(i in ans){if(j===q[2])c='right';else if(j===ans[i])c='wrong'}return `<button type="button" data-q="${i}" data-o="${j}" class="${c}" ${i in ans?'aria-disabled="true"':''}>${o}</button>`}).join('')}</div>${i in ans?`<div class="why">${ans[i]===q[2]?'Right. ':'Not quite. '}${q[3]}</div>`:''}</div>`).join('');
+const n=Object.keys(ans).length,r=Object.keys(ans).filter(k=>ans[k]===Q[k][2]).length;
+document.getElementById('score').textContent=n===Q.length?`${r} of ${Q.length} right`:`${n} of ${Q.length} answered`;
+}
+qs.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q;if(i in ans)return;ans[i]=+b.dataset.o;store.quiz=ans;save();render();qs.querySelectorAll('.q')[i].querySelector('.why')?.scrollIntoView({block:'nearest'})});
+document.getElementById('reset').addEventListener('click',()=>{for(const k in ans)delete ans[k];store.quiz=ans;save();render()});
+render();
+}
+</script>
+</body>
+</html>
