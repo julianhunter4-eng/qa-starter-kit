@@ -25,3 +25,4 @@ My portable testing setup: the approach, skill, templates, scripts and playbook 
 
 - Private. Only my own practice work: no client or employer data.
 - No passwords, tokens, instance credentials or keychain values, ever. `.gitignore` blocks the usual files; check `git diff --staged` before each commit.
+practice edit
