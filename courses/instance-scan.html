@@ -173,14 +173,15 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
 <div class="box"><h3>Table Check, no script</h3><p>"UI Policy with no conditions": table <code>sys_ui_policy</code>, condition Active is true AND Conditions is empty. With no script, every matching record becomes a finding.</p></div>
 </div>
 <div class="codewrap"><button class="copy" type="button">Copy</button>
-<pre><code>(function (engine) {
-    // engine.current is the record being scanned (one sys_script row)
-    var script = engine.current.getValue('script') || '';
+<pre><code>(function (finding, current) {
+    // current is the record being scanned (one sys_script row that matched the conditions)
+    var script = current.getValue('script') || '';
     if (script.indexOf('current.update()') > -1) {
-        engine.finding.increment();   // record one finding against this Business Rule
+        finding.setCurrentSource(current);   // link the finding to this Business Rule
+        finding.increment();                 // record one finding
     }
-})(engine);</code></pre></div>
-<p class="note">Check the script template the form gives you when you pick the type: the <code>engine</code> object is standard, but compare it with an out-of-box Table Check on your version before relying on it.</p>
+})(finding, current);</code></pre></div>
+<p class="note">This matches the out-of-box Table Checks on the practice instance (for example "Securing Record Producers"). Simpler alternative with no script: set the conditions to Active is true AND Script contains <code>current.update()</code>, leave Advanced off, and every matching record becomes a finding. The script version is for logic a condition can't express.</p>
 <div class="lab"><h3>Lab B: write it, then prove it (you build this yourself, 25 min)</h3><ol>
 <li>Instance Scan → Checks → New → <b>Table Check</b>. Name "QA Check - BR calls current.update()", category Performance, priority 2 - High, table sys_script, condition Active is true, Advanced on, paste the script.</li>
 <li>Write the description and resolution: "Calling current.update() in a Business Rule saves the record again and can recurse. In a before rule, set fields on current; in an after rule, use a separate GlideRecord."</li>
@@ -247,7 +248,7 @@ const Q=[
 ["You want findings only for the records in your story's update set. Which scan?",["Full scan","Suite scan on the update set","Point scan on change_request"],1,"An update-set scan reports only on what the change contains, so old instance debt doesn't drown it."],
 ["What does a point scan cover?",["One record","One table","One suite"],0,"A point scan runs every applicable check against a single record, such as the Business Rule you just wrote."],
 ["In your GitHub pipeline, where does the scan go?",["After ATF, only nightly","Before ATF, gating on new Critical and High","Instead of ATF"],1,"Scanning is cheap and needs no runner, so it fails fast before the slower ATF suite. It complements ATF, it doesn't replace it."],
-["In a Table Check script, what does engine.finding.increment() do?",["Deletes the record","Raises the check's priority","Records a finding for the current record"],2,"engine.current is the record being scanned; increment() adds one finding against it."]
+["In a Table Check script, what does finding.increment() do?",["Deletes the record","Raises the check's priority","Records a finding for the current record"],2,"current is the record being scanned; setCurrentSource(current) links the finding to it and increment() records it."]
 ];
 const qs=document.getElementById('qs');
 const ans=store.quiz||{};
