@@ -49,9 +49,9 @@ Both halves of the story are built here, before anything reaches GitHub.
 **QA builds the tests** in the same scope:
 - **T1, form test:** as an itil user, set Risk to High, check Justification is mandatory and submit is blocked, then fill it in and save.
 - **T2, server test:** insert a High risk change with no Justification and expect the save to fail.
-- **T3, regression test:** a lower-risk change still saves without Justification.
+- **T3, regression test:** set Risk to High and check Justification is mandatory, then lower it to Moderate and check it turns optional, and save without one.
 
-Add all three to a suite (for example "Change Risk CI") and run it in dev. Before the fix, T1 and T2 fail. After it, all three pass. At this point everything is still just records in the dev instance.
+Add all three to a suite (for example "Change Risk CI") and run it in dev. Before the fix, all three fail: T1 and T3 because Justification isn't mandatory at High risk, T2 because the change saves. After it, all three pass. At this point everything is still just records in the dev instance.
 
 ## Step 2: Studio to GitHub
 
