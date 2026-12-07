@@ -1,0 +1,58 @@
+# .github/workflows/release.yml
+# After a merge: smoke on main, publish a version, install on UAT, then prod after approval.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: atf-test-instance
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  APP_SCOPE: x_YOUR_SCOPE
+  VERSION: 1.0.${{ github.run_number }}      # one new app version per merge
+
+jobs:
+  smoke-main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SN_INSTANCE: ${{ secrets.SN_TEST_INSTANCE }}
+      SN_USER: ${{ secrets.SN_CI_USER }}
+      SN_PASSWORD: ${{ secrets.SN_CI_PASSWORD }}
+      SUITE_SYS_ID: YOUR_GATE_SUITE_SYS_ID
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/sn.sh apply main
+      - run: bash ci/sn.sh test 40
+      # Publish exactly what just passed, from the same instance.
+      - run: bash ci/sn.sh publish "$VERSION"
+
+  install-uat:
+    needs: smoke-main
+    runs-on: ubuntu-latest
+    environment: uat                          # holds the UAT instance's secrets
+    env:
+      SN_INSTANCE: ${{ secrets.SN_INSTANCE }}
+      SN_USER: ${{ secrets.SN_CI_USER }}
+      SN_PASSWORD: ${{ secrets.SN_CI_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/sn.sh install "$VERSION"
+
+  install-prod:
+    needs: install-uat
+    runs-on: ubuntu-latest
+    environment: production                   # waits here for a required reviewer
+    env:
+      SN_INSTANCE: ${{ secrets.SN_INSTANCE }}
+      SN_USER: ${{ secrets.SN_CI_USER }}
+      SN_PASSWORD: ${{ secrets.SN_CI_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/sn.sh install "$VERSION"

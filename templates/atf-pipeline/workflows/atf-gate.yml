@@ -1,0 +1,37 @@
+# .github/workflows/atf-gate.yml
+# Runs the ATF gate suite on every pull request into main.
+name: ATF merge gate
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:            # a "Run workflow" button for rehearsals
+
+# PRs share one test instance, so runs queue instead of colliding.
+concurrency:
+  group: atf-test-instance
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  atf-smoke:                    # this name is the check you require on main
+    name: atf-smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 45         # a stuck run stops here instead of hanging
+    env:
+      SN_INSTANCE: ${{ secrets.SN_TEST_INSTANCE }}   # YOUR_INSTANCE.service-now.com
+      SN_USER: ${{ secrets.SN_CI_USER }}
+      SN_PASSWORD: ${{ secrets.SN_CI_PASSWORD }}
+      APP_SCOPE: x_YOUR_SCOPE
+      SUITE_SYS_ID: YOUR_GATE_SUITE_SYS_ID           # "PR Gate": smoke + this release's tests
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Load this branch into the test instance
+        run: bash ci/sn.sh apply "$BRANCH"
+
+      - name: Run the gate suite and wait for results
+        run: bash ci/sn.sh test 40
