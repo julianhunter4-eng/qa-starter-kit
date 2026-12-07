@@ -1,0 +1,30 @@
+# .github/workflows/nightly.yml
+# Full regression on main every weekday night. GitHub cron runs in UTC.
+name: Nightly regression
+
+on:
+  schedule:
+    - cron: "0 9 * * 1-5"       # 09:00 UTC, Monday to Friday
+  workflow_dispatch:
+
+concurrency:
+  group: atf-test-instance
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      SN_INSTANCE: ${{ secrets.SN_TEST_INSTANCE }}
+      SN_USER: ${{ secrets.SN_CI_USER }}
+      SN_PASSWORD: ${{ secrets.SN_CI_PASSWORD }}
+      APP_SCOPE: x_YOUR_SCOPE
+      SUITE_SYS_ID: YOUR_REGRESSION_SUITE_SYS_ID
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/sn.sh apply main
+      - run: bash ci/sn.sh test 230
