@@ -1,0 +1,13 @@
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# json-server's working copy (rebuilt from api/db.seed.json on every run)
+/api/db.json
+
+# macOS
+.DS_Store
