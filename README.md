@@ -17,6 +17,7 @@ My portable testing setup: the approach, skill, templates, scripts and playbook 
 - `scripts/`: dry-run-first background scripts (build a test, reset by name).
 - `playbook/`: story-to-test (nine steps), first 30 days, debugging a failing test.
 - `ci/`: GitHub Actions template that runs an ATF suite through the CI/CD API.
+- `templates/playwright/` and `docs/playwright-setup.md`: Playwright UI and API tests with a GitHub Actions workflow, outside ServiceNow.
 - `atf-builder/`: Scripted REST API for writing ATF step inputs over REST.
 - `courses/instance-scan.html`: Instance Scan course; open it in a browser.
 - `examples/change-risk-justification/`: a complete worked example.

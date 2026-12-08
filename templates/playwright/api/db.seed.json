@@ -1,0 +1,6 @@
+{
+  "todos": [
+    { "id": "1", "title": "Update badge reader firmware", "completed": false },
+    { "id": "2", "title": "Test the door alarm", "completed": true }
+  ]
+}
