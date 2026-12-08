@@ -6,13 +6,16 @@ My portable testing setup: the approach, skill, templates, scripts and playbook 
 
 1. Check the employer's AI and source-control policy before using this kit with their instance, repos or tickets.
 2. Clone the repo and open Claude Code in it. It reads `CLAUDE.md` automatically.
-3. Install the skill: `cp -R skills/atf-from-story ~/.claude/skills/`
+3. Install the skills: `cp -R skills/* ~/.claude/skills/`
 4. Follow `playbook/first-30-days.md`.
 
 ## Contents
 
 - `CLAUDE.md`: approach, working rules, test design rules, platform lessons.
 - `skills/atf-from-story/`: requirement → story, ACs, ATF plan, traceability, build script.
+- `skills/story-to-test-plan/`: any story → scenarios, edge cases, negative tests, open questions, traceability (tool-agnostic).
+- `skills/defect-writer/`: failed run → product defect, test defect or not yet known, then a bug report, test-fix note or triage checklist.
+- `skills/release-report/`: stories, results and defects → covered, failed, at risk, and a Go / Go with conditions / No-go draft for sign-off.
 - `templates/`: user story, ATF test plan, naming.
 - `scripts/`: dry-run-first background scripts (build a test, reset by name).
 - `playbook/`: story-to-test (nine steps), first 30 days, debugging a failing test.
