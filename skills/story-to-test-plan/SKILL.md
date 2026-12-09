@@ -39,6 +39,7 @@ QA-lead rules, and why:
 - **Check the result where it lives.** For a save, check the stored record (database, API GET), not only the screen.
 - **Test as a realistic role**, not an admin, which can hide permission bugs.
 - **Use synthetic data only.** No real customer, client or employee data in tests or examples.
+- **Add the non-functional tests the story implies.** A screen or form change gets accessibility checks (keyboard, labels, contrast; WCAG 2.2 AA unless the team uses another standard); a list, search, import or integration gets a performance check at realistic volume. If the story doesn't say how fast or which standard, raise it as an open question.
 
 ## 3. Write test-plan.md
 
