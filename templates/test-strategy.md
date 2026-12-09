@@ -1,6 +1,6 @@
 # Test strategy: <product or app>
 
-One page that sets the testing baseline for a product: what we test, how, and what "good enough to ship" means. Fill it in during the first weeks, agree it with the team, and revisit it each release. Prompts are in *italics*; replace them.
+One page that sets the testing baseline for a product: what we test, how, and what "good enough to ship" means. Fill it in during the first weeks, agree it with the team, and revisit it each release. Prompts are in *italics*; replace them. A filled example is in `test-strategy-example.md`.
 
 | | |
 |---|---|

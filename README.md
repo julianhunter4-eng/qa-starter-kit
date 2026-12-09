@@ -17,7 +17,7 @@ My portable testing setup: the approach, skill, templates, scripts and playbook 
 - `skills/defect-writer/`: failed run → product defect, test defect or not yet known, then a bug report, test-fix note or triage checklist.
 - `skills/release-report/`: stories, results and defects → covered, failed, at risk, and a Go / Go with conditions / No-go draft for sign-off.
 - `skills/test-review/`: any test (ATF, Playwright, manual) → verdict with Must fix / Should fix / Nice to have findings, coverage gaps and what's good. Use it on every AI-written test.
-- `templates/`: test strategy (the one-page baseline for a product), user story, ATF test plan, naming.
+- `templates/`: test strategy (the one-page baseline for a product, with a filled example), user story, ATF test plan, naming.
 - `scripts/`: dry-run-first background scripts (build a test, reset by name).
 - `playbook/`: story-to-test (nine steps), first 30 days, debugging a failing test.
 - `ci/`: GitHub Actions template that runs an ATF suite through the CI/CD API.
