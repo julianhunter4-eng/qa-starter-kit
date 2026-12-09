@@ -1,4 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+
+// macOS 27 privacy protection stops Playwright's Firefox from reading the real
+// ~/Library/Application Support/Firefox, so it quits with "Could not find profile folder".
+// Give it an empty stand-in home folder on Macs only. Linux CI doesn't need this.
+const firefoxHome = path.join(os.tmpdir(), 'pw-firefox-home');
+if (process.platform === 'darwin') fs.mkdirSync(firefoxHome, { recursive: true });
+const firefoxLaunch = process.platform === 'darwin'
+  ? { env: { ...process.env, CFFIXED_USER_HOME: firefoxHome } }
+  : {};
 
 /**
  * Read environment variables from file.
@@ -46,15 +58,16 @@ export default defineConfig({
       use: { baseURL: 'http://localhost:3100' },
     },
 
-    // {
-    //   name: 'firefox',
-    //   use: { ...devices['Desktop Firefox'] },
-    // },
-
-    // {
-    //   name: 'webkit',
-    //   use: { ...devices['Desktop Safari'] },
-    // },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'], launchOptions: firefoxLaunch },
+      testIgnore: /api\.spec\.ts/,      // UI tests only
+    },
+    {
+      name: 'webkit',                     // Safari's engine, and every browser on iPhone
+      use: { ...devices['Desktop Safari'] },
+      testIgnore: /api\.spec\.ts/,      // UI tests only
+    },
 
     /* Test against mobile viewports. */
     // {
