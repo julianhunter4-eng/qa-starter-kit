@@ -12,7 +12,8 @@ test.beforeEach(async ({ page }) => {
   await todoPage.goto();
 });
 
-test('add a to-do', async () => {
+// @smoke: the most important UI path. Runs on every pull request; everything else runs nightly.
+test('add a to-do', { tag: '@smoke' }, async () => {
   await todoPage.addTodo('Update badge reader firmware');
 
   // CHECK: the list holds exactly this one to-do, and one item is still to do

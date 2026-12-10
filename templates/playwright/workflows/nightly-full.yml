@@ -1,0 +1,48 @@
+# FULL REGRESSION: every test, every browser. Runs nightly on main and from the "Run workflow"
+# button, not on every merge (with several merges a day it would queue up). Doesn't block merges:
+# it's the safety net and the release evidence. If it goes red, find the merge, fix or revert,
+# and add a test to the PR gate so it can't slip through again.
+name: Nightly full regression
+
+on:
+  schedule:
+    - cron: "0 7 * * *"                    # 07:00 UTC every day (11 pm US Pacific). Uses main's copy of this file.
+  workflow_dispatch:                       # the "Run workflow" button on the Actions tab
+
+# If a run is still going when another starts, cancel the older one: only the latest result matters.
+concurrency:
+  group: full-regression
+  cancel-in-progress: true
+
+jobs:
+  full:
+    # MATRIX: one copy of this job per project, each on its own machine, all at the same time.
+    # The Actions page shows each one separately: full (chromium), full (firefox), ...
+    strategy:
+      fail-fast: false                     # let every browser finish even if one fails
+      matrix:
+        project: [chromium, firefox, webkit, api]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Run inside Playwright's own image: Node, all three browsers and their Linux libraries are
+    # already in it, so there's no browser install step. The tag MUST match the @playwright/test
+    # version in package-lock.json (1.65.2); update both together.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001                 # the runner's user, so it can write to the checked-out folder
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run the tests for ${{ matrix.project }}
+        run: npx playwright test --project=${{ matrix.project }}
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: full-regression-report-${{ matrix.project }}   # unique per job, or the uploads collide
+          path: playwright-report/
+          retention-days: 14
