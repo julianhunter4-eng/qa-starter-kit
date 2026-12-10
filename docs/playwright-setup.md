@@ -80,9 +80,12 @@ test('create, read and delete', async ({ request }) => {
 ## 5. Run it on every pull request
 
 1. Push the project to a private repo: `gh repo create OWNER/NAME --private --source . --remote origin --push`.
-2. On a branch, add `.github/workflows/playwright.yml`, push, and open a PR. The first run shows as a check on the PR.
+2. On a branch, add the workflows, push, and open a PR. The first run shows as a check on the PR. Pick one setup:
+   - **Small suite:** `playwright.yml` runs everything on every PR (job `test`).
+   - **Split, once the suite is slow:** `pr-smoke.yml` (job `smoke`) on every PR, and `nightly-full.yml` (job `full`) nightly and from the Run workflow button. See "Smoke on PRs, full regression nightly" below and `docs/test-gates.md`.
 3. **Fail first in CI:** push one wrong expectation to the PR, watch it go red, download the `playwright-report` artifact and open the trace (`npx playwright show-report <folder>`, then the retry tab, then Trace). Fix it and watch it go green.
-4. **Make it a gate:** Settings > Branches > add a rule for `main`, require status checks, and pick the `test` job. Until then the check reports but doesn't block.
+4. **Make it a gate:** Settings > Branches > add a rule for `main`, require status checks, and pick the gate's job (`test` or `smoke`). Until then the check reports but doesn't block. Also require branches to be up to date and include administrators. Free private repos can't use branch protection (GitHub answers 403); it needs a paid plan or a public repo.
+5. **Renaming the job renames the check.** If the required check is `test` and the job becomes `smoke`, every PR waits forever for "test: Expected, waiting for status". Change the required check in the same change.
 
 ### Cross-browser
 
@@ -90,7 +93,37 @@ Each UI test runs in every browser project: `chromium` (Chrome, Edge), `firefox`
 
 **macOS 27 and Firefox:** Playwright's Firefox can quit at launch with "Could not find profile folder", because macOS privacy protection blocks the real `~/Library/Application Support/Firefox`. The template's config gives Firefox an empty stand-in home folder (`CFFIXED_USER_HOME`) on Macs only. Every test failing in 0 to 1 ms means the browser never started: a setup problem, not a test result.
 
-**CI install timeouts:** installing three browsers downloads many Linux libraries. If the install step is cancelled at the job's time limit, the tests were skipped, not failed: rerun once. If it keeps happening, raise `timeout-minutes` or cache the browsers.
+**CI install timeouts:** installing three browsers downloads many Linux libraries. If the install step is cancelled at the job's time limit, the tests were skipped, not failed: rerun once. If it keeps happening, run in the Playwright container (below).
+
+### Smoke on PRs, full regression nightly
+
+- **Tag the gate's tests:** `test('add a to-do', { tag: '@smoke' }, async () => …)`. The tag shows in reports. Pick them with the smoke-fit test in `docs/test-gates.md`.
+- **`pr-smoke.yml` runs two things:** `--grep @smoke` (critical paths, Chromium + API), then `--only-changed=origin/main`, the story's own tests. Both are in one job, so either failing turns the `smoke` check red; the second runs even if the first failed (`if: !cancelled()`), and each writes its own report folder (`PLAYWRIGHT_HTML_OUTPUT_DIR`) so the second doesn't overwrite the first.
+- **`--only-changed` works on whole files:** it runs every test in the test files the branch changed, plus test files that import a changed file (change a page object and every test using it runs). It can't see app changes the tests don't import, which is why smoke always runs too. It needs the full history (`fetch-depth: 0`), and `--pass-with-no-tests` so a PR with no test changes still passes.
+- **`nightly-full.yml` has no `push` trigger:** with several merges a day, a full run per merge would queue up. So a merge to `main` starts nothing; that's intended, not broken.
+- **Scheduled runs:** cron is in UTC, uses `main`'s copy of the workflow, can start late when GitHub is busy, and is turned off after 60 days without activity in a public repo.
+- **`concurrency` with `cancel-in-progress: true`** lets only the latest run finish. That's right for Playwright, where each job has its own machine. For ATF it's the opposite: see `docs/atf-pipeline-setup.md`.
+
+### Measure, then speed up: the Playwright container
+
+Time each step before choosing a fix: `gh run view <id> --json jobs` gives every step's start and end. In the lab, installing browsers was 60 s of an 80 s nightly and 22 to 64 s of a 44 to 89 s PR gate, while the tests took 14 s and 7 s.
+
+- **Caching the browsers (`actions/cache`) doesn't fix it:** it saves the browser download, not the Linux libraries that `--with-deps` installs from Ubuntu's package server, which was the slow, unreliable part. Playwright's docs don't recommend it either.
+- **Run in Playwright's image instead:** `container: image: mcr.microsoft.com/playwright:v1.65.2-noble` with `options: --user 1001` (GitHub's runner user, so the job can write to the checkout). Node, all three browsers and their libraries are already in it, so setup-node and the install step go. Result in the lab: the gate took 33 s and the nightly 45 s, with a steady 20 s image pull instead of a variable install.
+- **The tag must match `@playwright/test` in `package-lock.json`.** Update both together, or tests fail with "Executable doesn't exist".
+
+### Matrix: one job per browser
+
+`nightly-full.yml` runs `project: [chromium, firefox, webkit, api]` as a matrix: four jobs on four machines at the same time, shown as `full (chromium)`, `full (firefox)`… A failure names its browser without opening a log.
+
+- **`fail-fast: false`:** otherwise GitHub cancels the other jobs when one fails, and you can't tell one broken browser from all of them.
+- **One report name per job** (`full-regression-report-${{ matrix.project }}`), or the uploads collide.
+- **Cost:** each job pulls the image, so a tiny suite barely gets faster (42 s vs 45 s); a big one takes about as long as its slowest browser instead of the sum.
+- **Proven in the lab:** a temporary Firefox-only failure turned only `full (firefox)` red, and the other three still finished green.
+
+### Test a workflow change before it reaches main
+
+A workflow that has a `workflow_dispatch` trigger on `main` can be run from any branch: `gh workflow run nightly-full.yml --ref my-branch` uses the branch's copy of the file. Prove the change there, then merge.
 
 What `CI=true` changes through the config: `retries: 2` (a test that passes on retry is reported **flaky**, not green), `workers: 1`, `trace: 'on-first-retry'`, and `webServer` never reuses a server.
 
@@ -123,5 +156,11 @@ What `CI=true` changes through the config: `retries: 2` (a test that passes on r
 | `webServer` from fresh seed data | ATF rolling back what a test created |
 | Trace viewer | Step results and screenshots in the Test Results |
 | Workflow tests **the PR's own code** on a fresh machine | Workflow tests **the instance's live state**, so the branch is applied to a test instance first |
+| `@smoke` tag and `--grep @smoke` | A Smoke suite inside the PR Gate suite |
+| `--only-changed`, the story's tests on its PR | The Current release suite inside PR Gate |
+| `nightly-full.yml` on a schedule | Full Regression on a schedule (`nightly.yml`) |
+| Matrix: one job per browser | One job per instance on each supported release: "passes on Yokohama, fails on Zurich" |
+| `cancel-in-progress: true`: each job has its own machine | `cancel-in-progress: false`: runs share one instance, so they queue |
+| Playwright container: browsers ready every run | A scheduled Client Test Runner that's always open |
 
 Line for interviews: "Same gate pattern in both: PR, automated tests, a pass or fail check, and a report as evidence. In Playwright the code under test lives in the repo. In ServiceNow you push the app to an instance first, then run ATF against it."

@@ -1,0 +1,48 @@
+# PR GATE: runs on every pull request. Its job name, "smoke", is the required check on main.
+# Two parts: the smoke tests (critical paths, whole product) and the tests this PR changed
+# (the story's own tests). Chromium + API only, to keep the gate fast; all browsers run nightly.
+name: PR gate (smoke + changed tests)
+
+on:
+  pull_request:
+
+# A new push to the same PR cancels its older run: only the latest commit matters.
+concurrency:
+  group: pr-gate-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Same image as the nightly: Node and the browsers are already in it, so no install step.
+    # The tag MUST match the @playwright/test version in package-lock.json (1.65.2).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001                 # the runner's user, so it can write to the checked-out folder
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0                    # full history, so --only-changed can compare with main
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run smoke tests
+        run: npx playwright test --grep @smoke --project=chromium --project=api
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/smoke
+
+      - name: Run tests changed on this PR (the story's tests)
+        if: ${{ !cancelled() }}             # run even if smoke failed, so the PR gets all its feedback
+        run: npx playwright test --only-changed=origin/${{ github.base_ref }} --project=chromium --project=api --pass-with-no-tests
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/changed
+
+      - name: Upload HTML reports
+        if: ${{ !cancelled() }}             # upload even when tests fail: that's when you need them
+        uses: actions/upload-artifact@v7
+        with:
+          name: pr-gate-report
+          path: playwright-report/
+          retention-days: 14

@@ -4,7 +4,8 @@ import { test, expect } from '@playwright/test';
 // No browser: the `request` fixture sends HTTP calls straight to the API.
 // ATF tie-in: like "Send REST Request - Inbound" + "Assert Status Code" + "Assert JSON Response Payload Element".
 
-test('create, read and delete a to-do', async ({ request }) => {
+// @smoke: the most important API path.
+test('create, read and delete a to-do', { tag: '@smoke' }, async ({ request }) => {
   // Unique title, like 'ATF-NEG-' + gs.generateGUID(), so this test can't mix up its data with anyone else's.
   const title = `API test ${Date.now()}`;
 

@@ -40,8 +40,8 @@ One page that sets the testing baseline for a product: what we test, how, and wh
 ## 4. Automation approach
 
 - **Most rules at the API or server level** (fast, stable); a smaller set of UI tests for user journeys; manual for exploratory and visual checks.
-- **Smoke set:** *which tests run on every pull request, under ~10 minutes.*
-- **Full regression:** *when (nightly, before release, after each platform upgrade).*
+- **PR gate:** the story's own tests plus a smoke set (*which tests, under ~10 minutes*). Both are required checks. See `docs/test-gates.md`.
+- **Full regression:** *when (nightly, before release, after each platform upgrade; not on every merge).*
 - **Every test** creates its own data, runs as a realistic role, has been seen failing once, and is reviewed before it counts (`test-review` skill).
 - **AI-generated tests and data** are reviewed like any other code. No customer data in AI tools.
 

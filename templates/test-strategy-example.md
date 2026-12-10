@@ -38,7 +38,7 @@ A filled-in copy of `test-strategy.md` for a made-up product, to show the depth 
 ## 4. Automation approach
 
 - Most rules tested at the server level; a smaller set of form tests for agent journeys; manual for exploratory and visual checks.
-- **Smoke set:** 25 server tests and 5 form tests, under 10 minutes, a required GitHub check on every PR.
+- **PR gate:** the story's own tests (Current release suite) plus a smoke set of 25 server tests and 5 form tests, under 10 minutes, a required GitHub check on every PR.
 - **Full regression:** nightly on `main`, before each release, and on both supported ServiceNow releases before an upgrade.
 - Every new test creates its own data, impersonates a realistic role, is seen failing once, and passes `test-review` before it counts.
 - AI-generated tests and data are reviewed like any other code. No customer data in AI tools.
@@ -63,7 +63,7 @@ Jira story → ACs → ATF tests named `SO Test - <rule> - <Form or Server>` →
 | Gate | Entry | Exit |
 |---|---|---|
 | Story done | ACs agreed and testable | Every AC has passing positive and negative tests; no open High defects on the story |
-| Pull request | Branch builds on dev | Smoke set green (required check) |
+| Pull request | Branch builds on dev | Story tests and smoke set green (required check) |
 | Release | Code freeze; release build on test | Release report signed: no open Critical, every must-have AC covered on the release build, Instance Scan clean |
 
 ## 8. Defects

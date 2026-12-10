@@ -206,7 +206,7 @@ The workflow makes four API calls and waits. All paths sit under `/api/sn_cicd` 
 - **Red means red:** the script fails the job when failures plus errors are above zero, or when the suite ran no tests.
 - **The job's name is the check's name:** here it's `atf-smoke`, which the gate requires.
 - **Caps on time:** `timeout-minutes` stops a stuck job, and the script gives up on a run still going after its limit.
-- **One run at a time:** the concurrency group queues pull requests, because they share one test instance.
+- **One run at a time:** the concurrency group queues pull requests, because they share one test instance. Keep `cancel-in-progress: false`: cancelling the GitHub job doesn't stop a suite already running on ServiceNow, so a new run would collide with it anyway. Name the group after the instance, not the PR, so different PRs wait for each other too. Proven on a PDI: two runs started 4 s apart; the second job waited until the first finished, and the two ATF results were created 18 s apart, never overlapping.
 - **Branch name through an env variable:** a crafted branch name can't run commands that way.
 - **Form tests in CI:** `testsuite/run` also takes `browser_name`, `browser_version`, `os_name` and `os_version`, which must match a scheduled client test runner.
 - **Ready-made actions:** ServiceNow published GitHub actions such as sncicd-apply-changes and sncicd-tests-run that wrap these calls, with no formal support. Many teams call the API with curl, as `sn.sh` does.
