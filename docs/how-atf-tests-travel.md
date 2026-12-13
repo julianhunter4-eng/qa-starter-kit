@@ -134,7 +134,7 @@ Tests as code and CI can exist without being test driven. What makes it test dri
 - **Test driven development (TDD):** write the test first, watch it fail, then build just enough to make it pass. Example: T1 and T2 go red before the UI Policy and Business Rule exist, then green after.
 - **Acceptance test driven development (ATDD):** tests come from the story's acceptance criteria before the build, so QA and the BA shape them, not only the developer. This is the model this kit follows: story and criteria, then test plan, then build, then tests that prove each criterion.
 
-If tests are written after the fix, you still have tests as code running in CI, just not TDD.
+If tests are written after the fix, you still have tests as code running in CI, just not TDD. For when to choose each, see `docs/test-authoring.md`.
 
 ## Sources
 

@@ -46,7 +46,7 @@ The shape of every test: **FIND** an element, **DO** something, **CHECK** the re
 - **Don't add sleeps.** Actions wait for the element, and `expect` retries for 5 seconds. A slow failure (about 5 s) usually means the check is wrong or the element never appeared.
 - **`test.beforeEach`** runs before every test; each test still gets its own fresh page.
 - **Negative tests** prove something didn't happen: `toHaveCount(0)`, `toBeHidden()`.
-- **Fail first:** run each new test once with a deliberately wrong expectation and see it go red, then fix it.
+- **Fail first:** run each new test once with a deliberately wrong expectation and see it go red, then fix it. See `docs/test-authoring.md`.
 - **Watch it, then keep the record:** run new tests in UI mode (`--ui`) to see every step with before and after snapshots, like watching in the Client Test Runner. After the full run, open the HTML report (`show-report`): that's the Test Results record you'd attach as release evidence.
 - **Check where the data lives:** after a save, read the stored data (an API GET, or `page.evaluate` for browser storage), not only the screen.
 - **Plain values don't retry:** `await expect(locator)` waits and retries; `expect(value)` reads once. For a value that may arrive a moment later, use `expect.poll(() => ...)`.
