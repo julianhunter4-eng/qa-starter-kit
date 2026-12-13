@@ -20,6 +20,7 @@ My portable testing setup: the approach, skill, templates, scripts and playbook 
 - `templates/`: test strategy (the one-page baseline for a product, with a filled example), user story, ATF test plan, naming.
 - `scripts/`: dry-run-first background scripts (build a test, reset by name).
 - `playbook/`: story-to-test (nine steps), first 30 days, debugging a failing test.
+- `docs/test-authoring.md`: when to write the test (first or after), and seeing every test fail before you trust it.
 - `docs/test-gates.md`: what runs on a pull request (story tests + smoke) and what runs nightly (full regression), in any tool.
 - `ci/`: GitHub Actions template that runs an ATF suite through the CI/CD API.
 - `templates/playwright/` and `docs/playwright-setup.md`: Playwright UI and API tests outside ServiceNow, with GitHub Actions workflows: everything on every PR, or a smoke + changed-tests PR gate and a nightly cross-browser matrix.
