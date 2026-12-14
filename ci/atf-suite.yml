@@ -19,11 +19,42 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Every run uses the same instance, so runs QUEUE instead of overlapping.
+# Never cancel-in-progress here: cancelling the GitHub job doesn't stop a suite
+# already running on ServiceNow, so the next run would collide with it anyway.
+concurrency:
+  group: atf-instance
+  cancel-in-progress: false
+
+# The jobs only call ServiceNow; paths-filter needs to read the PR's changed files.
+permissions:
+  contents: read
+  pull-requests: read
+
 env:
   SUITE_SYS_ID: ${{ vars.ATF_SUITE_SYS_ID }}
 
 jobs:
+  # Skip the instance when nothing that affects it changed (a docs-only PR).
+  # A skipped job counts as passing for a required check; don't use paths: on the trigger instead.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      atf: ${{ steps.filter.outputs.atf }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            atf:
+              - 'src/**'                            # change these to the folders that affect the instance
+              - 'atf/**'
+              - '.github/workflows/atf-suite.yml'   # the workflow itself
+
   atf:
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.atf == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

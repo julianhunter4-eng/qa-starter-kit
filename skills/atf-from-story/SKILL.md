@@ -47,6 +47,7 @@ QA-lead rules, and why they matter:
 - **Split negative and positive cases into separate steps.** A rule that blocks *everything* passes a negative test on its own; the positive control catches that, and separate steps show which side broke.
 - **Verify negatives in the database.** A null `insert()` only shows *something* blocked it. Query by a unique marker (`'ATF-NEG-' + gs.generateGUID()`). For updates, re-read the record and assert the old values are unchanged.
 - **Assert outcomes from a fresh GlideRecord read**, not the in-memory object.
+- **Prefer out-of-box steps; use Run Server Side Script when no step can check it.** Record Validation checks the values on one record. A script earns its place when it proves something didn't happen, counts records (GlideAggregate), checks several records or tables, or needs logic in the condition. When a form test ends with a script, make it do one of those: for example count the records the test saved and expect exactly 1, so a save the browser "blocked" is proven absent from the database too. Say in the plan why the step is a script.
 - **Don't set fields the platform sets for you** (for example change Type from the Change Model). Assert them instead.
 
 Name each test `QA Test - <rule> - <Form or Server>` and give it a one-to-two sentence description plus the ACs it covers.

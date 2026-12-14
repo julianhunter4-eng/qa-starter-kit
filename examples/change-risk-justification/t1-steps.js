@@ -11,7 +11,8 @@
  *    6. Submit a Form             - expect: canceled in browser
  *    7. Set Field Values          - Justification = "ATF: badge reader firmware update at HQ"
  *    8. Submit a Form             - expect: submitted to server
- *    9. Run Server Side Script    - DB check: normal, risk 2, justification saved
+ *    9. Run Server Side Script    - DB check: normal, risk 2, justification saved, and exactly
+ *                                   one change saved (the blocked save in step 6 left nothing)
  *
  * How it works (same approach as the Network T1 script that passed 10/10):
  *   - The test, user, step configs, input variables and choice values are all looked up
@@ -27,6 +28,12 @@
  *     default Change Model ("Normal") and locks it, so ATF failed with "Field 'type' is not
  *     editable". Step 4 still asserts Type = normal, so a different default model fails there
  *     as a clear setup error.
+ *
+ * v3 (2026-12-04): step 9 also counts the changes this test saved (GlideAggregate, by short
+ *     description and the impersonated user) and expects exactly 1. Step 6 only proves the
+ *     browser blocked the save; the count proves nothing reached the database (AC2 server-side)
+ *     and that step 8 didn't save twice. Record Validation can't count, so this is why step 9
+ *     is a script.
  *
  * SAFETY
  *   - DRY_RUN = true (default) only looks things up and prints the plan. Nothing is written.
@@ -201,7 +208,19 @@ var LOG = '[t1-steps] ';
         "    assertEqual({ name: 'Justification saved', shouldbe: '" + CONFIG.JUSTIFICATION + "',",
         "                  value: gr.getValue('justification') });",
         '',
-        "    stepResult.setOutputMessage('PASS: ' + gr.getValue('number') + ' saved as High risk with a Justification');",
+        '    // Count the changes this test saved. Step 6 only proved the browser blocked the save;',
+        '    // this proves nothing reached the database, and that step 8 saved only once.',
+        '    // ATF rolls back earlier runs, so only this run\'s change should match.',
+        "    var ga = new GlideAggregate('change_request');",
+        "    ga.addQuery('short_description', '" + CONFIG.SHORT_DESCRIPTION + "');",
+        "    ga.addQuery('sys_created_by', '" + beth.getValue('user_name') + "');",
+        "    ga.addAggregate('COUNT');",
+        '    ga.query();',
+        "    var saved = ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;",
+        "    assertEqual({ name: 'Exactly one change saved (blocked save left nothing behind)', shouldbe: 1, value: saved });",
+        '',
+        "    stepResult.setOutputMessage('PASS: ' + gr.getValue('number') + ' saved as High risk with a Justification; ' +",
+        "        'exactly 1 change saved, so the blocked save in step 6 left nothing in the database');",
         '    return true;',
         '',
         '})(outputs, steps, params, stepResult, assertEqual);'

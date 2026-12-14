@@ -33,9 +33,11 @@ No Record Insert setup is needed: a change request needs no other records to sav
 | 6 | **Submit a Form** | Assert type = **Form submission canceled in browser** | Save is blocked | AC2 |
 | 7 | **Set Field Values** | Justification = `ATF: badge reader firmware update at HQ` | Field set | n/a |
 | 8 | **Submit a Form** | Assert type = **Form submitted to server** | Change saves; outputs `record_id` | AC3 |
-| 9 | **Run Server Side Script** | Script below | DB record is Normal, High, with the Justification | AC3 |
+| 9 | **Run Server Side Script** | Script below | DB record is Normal, High, with the Justification; exactly **1** change saved, so the blocked save in step 6 left nothing in the DB | AC2, AC3 |
 
 ### Step 9 script
+
+Why a script and not **Record Validation**: Record Validation checks the values on one record you point it to. It can't count, and it can't see a record that shouldn't exist. Step 6 only proves the *browser* blocked the save; the count below proves nothing reached the database, and that step 8 saved only once.
 
 ```javascript
 (function(outputs, steps, params, stepResult, assertEqual) {
@@ -53,7 +55,19 @@ No Record Insert setup is needed: a change request needs no other records to sav
     assertEqual({ name: 'Justification saved', shouldbe: 'ATF: badge reader firmware update at HQ',
                   value: gr.getValue('justification') });
 
-    stepResult.setOutputMessage('PASS: ' + gr.getValue('number') + ' saved as High risk with a Justification');
+    // Count the changes this test saved. Step 6 only proved the browser blocked the save;
+    // this proves nothing reached the database, and that step 8 saved only once.
+    // ATF rolls back earlier runs, so only this run's change should match.
+    var ga = new GlideAggregate('change_request');
+    ga.addQuery('short_description', 'ATF high risk change');
+    ga.addQuery('sys_created_by', 'beth.anglin');
+    ga.addAggregate('COUNT');
+    ga.query();
+    var saved = ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+    assertEqual({ name: 'Exactly one change saved (blocked save left nothing behind)', shouldbe: 1, value: saved });
+
+    stepResult.setOutputMessage('PASS: ' + gr.getValue('number') + ' saved as High risk with a Justification; ' +
+        'exactly 1 change saved, so the blocked save in step 6 left nothing in the database');
     return true;
 
 })(outputs, steps, params, stepResult, assertEqual);
@@ -156,7 +170,7 @@ Negative and positive are separate steps on purpose: a rule that blocked *every*
 | AC | Requirement | Covered by |
 |---|---|---|
 | AC1 | Justification mandatory at High (form) | T1 step 5; T3 step 4 |
-| AC2 | Save blocked without Justification (form) | T1 step 6 |
+| AC2 | Save blocked without Justification (form, then checked in the DB) | T1 step 6 (browser); T1 step 9 count (database) |
 | AC3 | Save succeeds with Justification (form) | T1 steps 8, 9 |
 | AC4 | Server-side insert blocked / allowed | T2 steps 2, 3 |
 | AC5 | Optional at Moderate, including High → Moderate | T3 steps 6, 7 |
