@@ -1,9 +1,9 @@
 # Test strategy template (one to two pages)
 
-A short test strategy for any new product or feature. Copy this file, replace the `<blanks>`, and delete the guidance lines in *italics*. Each section has one small example from a ServiceNow feature: **Justification becomes mandatory when a change's Risk is High.**
+A short test strategy for one new feature or story. Copy this file, replace the `<blanks>`, and delete the guidance lines in *italics*. Each section has one small example from a ServiceNow feature: **Justification becomes mandatory when a change's Risk is High.**
 
 - Full worked example: `change-risk-justification-proven/test-strategy.md` in the atf-practice repo.
-- Longer, product-wide version: `templates/test-strategy.md` (with `templates/test-strategy-example.md`).
+- **Which template?** This short one is for one feature or story. For a whole product or program, use the full 10-section `templates/test-strategy.md` (with `templates/test-strategy-example.md`).
 
 | | |
 |---|---|

@@ -17,10 +17,10 @@ My portable testing setup: the approach, skill, templates, scripts and playbook 
 - `skills/defect-writer/`: failed run → product defect, test defect or not yet known, then a bug report, test-fix note or triage checklist.
 - `skills/release-report/`: stories, results and defects → covered, failed, at risk, and a Go / Go with conditions / No-go draft for sign-off.
 - `skills/test-review/`: any test (ATF, Playwright, manual) → verdict with Must fix / Should fix / Nice to have findings, coverage gaps and what's good. Use it on every AI-written test.
-- `templates/`: test strategy (the one-page baseline for a product, with a filled example), user story, ATF test plan, naming.
+- `templates/`: full test strategy (10 sections, with a filled example: use it for a whole product or program), user story, ATF test plan, naming.
 - `scripts/`: dry-run-first background scripts (build a test, reset by name).
 - `playbook/`: story-to-test (nine steps), first 30 days, debugging a failing test.
-- `docs/test-strategy-template.md`: one-to-two page test strategy for a new product or feature: scope and risks, test layers, when tests run, data and users, entry and exit criteria, metrics. The longer version is in `templates/`.
+- `docs/test-strategy-template.md`: short test strategy (one to two pages: use it for one feature or story): scope and risks, test layers, when tests run, data and users, entry and exit criteria, metrics. For a whole product or program, use the full `templates/test-strategy.md`.
 - `docs/test-authoring.md`: when to write the test (first or after), and seeing every test fail before you trust it.
 - `docs/test-gates.md`: what runs on a pull request (story tests + smoke) and what runs nightly (full regression), in any tool.
 - `docs/ci-pipelines.md`: plain-language overview of Playwright and ATF in GitHub Actions: workflow basics, secrets, retries and flaky tests, the ATF CI/CD API, running ATF only when it matters, triage, and the branch protection gotcha.
