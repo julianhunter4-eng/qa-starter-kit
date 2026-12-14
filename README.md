@@ -20,6 +20,7 @@ My portable testing setup: the approach, skill, templates, scripts and playbook 
 - `templates/`: test strategy (the one-page baseline for a product, with a filled example), user story, ATF test plan, naming.
 - `scripts/`: dry-run-first background scripts (build a test, reset by name).
 - `playbook/`: story-to-test (nine steps), first 30 days, debugging a failing test.
+- `docs/test-strategy-template.md`: one-to-two page test strategy for a new product or feature: scope and risks, test layers, when tests run, data and users, entry and exit criteria, metrics. The longer version is in `templates/`.
 - `docs/test-authoring.md`: when to write the test (first or after), and seeing every test fail before you trust it.
 - `docs/test-gates.md`: what runs on a pull request (story tests + smoke) and what runs nightly (full regression), in any tool.
 - `docs/ci-pipelines.md`: plain-language overview of Playwright and ATF in GitHub Actions: workflow basics, secrets, retries and flaky tests, the ATF CI/CD API, running ATF only when it matters, triage, and the branch protection gotcha.
