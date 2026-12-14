@@ -47,7 +47,7 @@ See [playbook/story-to-test.md](playbook/story-to-test.md) (nine steps) and [pla
 | `ci/` | GitHub Actions template that runs an ATF suite through the CI/CD API. |
 | `atf-builder/` | Scripted REST API that writes ATF step inputs and UI Policy Actions when ACLs block the Table API. |
 | `courses/` | Instance Scan course (single HTML page). |
-| `examples/change-risk-justification/` | A full worked example that passed: story, plan, build, fix, reset, server test. |
+| `examples/change-risk-justification/` | A full worked example that passed: story, plan, build scripts for T1 (v3, 9/9) and T3 (7/7), fix, server test, and a by-hand reset (deletes records: never in CI). |
 
 ## Platform lessons (short form; full list in the skill's gotchas file)
 

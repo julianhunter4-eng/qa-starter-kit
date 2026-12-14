@@ -138,6 +138,9 @@ The full loop with timeouts is in `ci/atf-suite.yml`.
 - **A web-service-only integration user** (it can call APIs but can't sign in to the UI), with the CI/CD role (`sn_cicd.sys_ci_automation`) and an ATF role (`atf_test_designer`). Better through a group than direct role assignments: Instance Scan flags direct ones.
 - **Its credentials live in GitHub secrets**: instance URL, user and password, for example `SN_INSTANCE_URL`, `SN_CI_USER`, `SN_CI_PASSWORD`. A person types the password into GitHub; it's never committed.
 - **The integration user is not the test user.** It only starts the suite. Inside ATF, each test impersonates a realistic role (for example an itil user), so it tests what real users can and can't do.
+- **Know what the CI password can do.** `atf_test_designer` lets the user create, edit and delete ATF tests and steps, including Run Server Side Script steps that the suite will then execute. That's normal for a test designer, but more than "start a run" needs. Check whether the CI/CD API still starts your suite without it, and keep it out if so.
+- **Check script governance.** On an instance where script governance isn't configured, ServiceNow's auto-provisioning job adds new users, integration users included, to the "Conditional Script Writer" group (role `snc_required_script_writer_permission`). Read the CI user's roles back after creating it (`sys_user_has_role`), not just the ones you granted.
+- **One user per job.** If the pipeline also changes the instance (see the next section), give that step its own web-service-only user with only the roles it writes with (for example `business_rule_admin` and `ui_policy_admin`), and no ATF roles. The test user can't change the app, and the deploy user can't change the tests.
 
 ### Pass or fail the job
 
@@ -177,6 +180,37 @@ ATF checks whatever is on the instance **right now**. A PR's changed files only 
 - a fix that's only in the PR won't turn the check green.
 
 Say in the PR which one your pipeline does.
+
+### Deploy, test, then put the instance back
+
+On a shared test instance, the pipeline should leave the instance exactly as it found it, pass or fail. This isn't ATF-specific: the same shape fits any shared test environment (a staging site behind Playwright, a Salesforce sandbox, a test database), wherever a run changes something other people also use. Three jobs:
+
+```yaml
+jobs:
+  deploy:                       # put the change on the instance
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "apply the branch, or switch the change on, then read it back"
+
+  atf:
+    needs: deploy               # only test once the change is really there
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "start the suite here"
+
+  reset:
+    needs: [deploy, atf]
+    if: always() && needs.deploy.result != 'skipped'   # runs even if deploy or atf failed
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "switch the change off, then read it back"
+```
+
+- **Deploy for real when you can.** For a scoped app in source control, deploy means applying the PR's branch (`ci/sn.sh` in `templates/atf-pipeline/`). On a practice instance where the change already exists, a small script can switch it on and off instead: PATCH `active` on the Business Rule and UI Policy through the Table API.
+- **Read it back.** After changing a record, GET it again and fail the job if the value isn't what you set, or if the record wasn't found, or if the name matched more than one record. A deploy that "succeeded" without changing anything gives you a meaningless green.
+- **Reset switches off, never deletes.** A reset that deletes records (for example the worked example's `reset.js`) breaks the next deploy with "not found", and every run goes red until someone rebuilds the change. Keep destructive resets for by-hand demo reruns.
+- **What a red run means changes.** Once the pipeline turns the change on before testing, green is expected. Red now means the change is broken or the deploy failed, not that the change is missing. The "red without the fix, green with it" story has to come from a by-hand run instead.
+- **Watch for overlaps.** A pipeline run that switches the change off will do it underneath anyone testing by hand at the same time. The `concurrency` queue above stops two pipeline runs overlapping, but not a person and a pipeline.
 
 ---
 
