@@ -43,10 +43,10 @@ The general rules come first. Platform specifics are in the sections at the end:
 
 ## The process
 
-- **Story to test:** `skills/story-to-test-plan/` for any platform; `skills/atf-from-story/` when the target is ServiceNow ATF. The nine-step loop, with ServiceNow as the worked case: `playbook/story-to-test.md`.
+- **Story to test:** `skills/story-to-test-plan/` for any platform; `skills/atf-from-story/` when the target is ServiceNow ATF. The nine-step loop, with ServiceNow and Playwright specifics: `playbook/story-to-test.md`.
 - **New product or job:** `playbook/first-30-days.md` (set the baseline) and `docs/bring-kit-to-new-job.md`.
 - **Strategy and gates:** `docs/test-strategy-template.md` (one feature), `templates/test-strategy.md` (a whole product), `docs/test-gates.md` (what runs on a PR vs nightly), `docs/test-authoring.md` (test first or after).
-- **Review, failures, release:** `skills/test-review/` on every AI-written test; `skills/defect-writer/` for a failed run; `skills/release-report/` for Go / Go with conditions / No-go. Debugging an ATF test: `playbook/debugging-a-failing-test.md`.
+- **Review, failures, release:** `skills/test-review/` on every AI-written test; `skills/defect-writer/` for a failed run; `skills/release-report/` for Go / Go with conditions / No-go. Debugging a failing test (any platform, with ATF and Playwright specifics): `playbook/debugging-a-failing-test.md`.
 - **CI:** `docs/ci-pipelines.md` (Playwright and ATF in GitHub Actions, shared-environment rules, branch protection).
 
 ## What's where
@@ -55,7 +55,7 @@ The general rules come first. Platform specifics are in the sections at the end:
 |---|---|
 | `skills/` | Claude Code skills; copy to `~/.claude/skills/`. Any platform: `story-to-test-plan`, `test-review`, `defect-writer`, `release-report`. ServiceNow: `atf-from-story` (its `references/platform-gotchas.md` lists what broke real runs). |
 | `docs/` | Test strategy, test gates, test authoring, CI pipelines, Playwright setup, ATF pipeline setup, bringing the kit to a new job. |
-| `playbook/` | Story to test, first 30 days, debugging a failing (ATF) test. |
+| `playbook/` | Story to test, first 30 days, debugging a failing test: general steps, then ServiceNow and Playwright specifics. |
 | `templates/` | Test strategy (short and full, with a filled example), user story, test naming, ATF test plan, Playwright project and workflows, ATF pipeline workflows. |
 | `ci/` | GitHub Actions template that runs an ATF suite through the CI/CD API. |
 | `scripts/` | ServiceNow background scripts: build an ATF test, reset by name. Dry run first; config at the top. |
