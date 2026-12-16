@@ -45,6 +45,10 @@ My portable testing setup for any test engineer or test architect role: the appr
 
 Start with the "Any platform" files and the "anything else" section of `CLAUDE.md`. Once something is proven on a real run, add its own section here and in `CLAUDE.md`.
 
+## Diagrams
+
+- [Test architecture and framework](https://lucid.app/lucidchart/3e652933-ca92-4794-a2fb-1050e0225d61/edit) (Lucidchart): the kit's approach as pictures, one tab each for the architecture, test strategy, strategy reference, CI pipeline, story to test, and who can do what. The diagram is private to my Lucid account, so the link opens only when I'm signed in.
+
 ## Rules for this repo
 
 - Private. Only my own practice work: no client or employer data.
