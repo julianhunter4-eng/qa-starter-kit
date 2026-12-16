@@ -10,7 +10,9 @@
 set -euo pipefail
 shopt -s inherit_errexit
 
-BASE="https://${SN_INSTANCE}/api/sn_cicd"
+# SN_INSTANCE may be a host (x.service-now.com) or a full URL (https://x.service-now.com).
+BASE="https://${SN_INSTANCE#https://}"
+BASE="${BASE%/}/api/sn_cicd"
 
 api() {   # api METHOD PATH [JSON_BODY]: prints the response, fails on HTTP errors
   local extra=()

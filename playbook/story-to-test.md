@@ -27,7 +27,7 @@ The loop I run for every story, on any platform. Steps 1–3 are agent work I re
 
 ## Why each piece is there
 
-- **Dry run or first look:** a build script checks every name it depends on (users, roles, step types, choice values) and shows exactly what it will create. Nothing changes until I've read it.
+- **Dry run or first look:** a build script checks every name it depends on (users, roles, step types, choice values) and shows exactly what it will create. Nothing changes until a person has read it.
 - **Fail first:** proves the test can detect the defect. When a step fails earlier than expected, it's usually a test defect (for example setting a field the platform locks), so fix the test, not the app. More in `docs/test-authoring.md`.
 - **Proof where the data lives at the end:** proves what was saved, not just what the screen showed.
 

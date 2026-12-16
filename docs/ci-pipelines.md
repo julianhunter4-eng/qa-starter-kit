@@ -31,7 +31,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4          # "uses": a published action
+      - uses: actions/checkout@v7          # "uses": a published action
       - run: npm ci                        # "run": your own command
 ```
 
@@ -39,7 +39,7 @@ jobs:
 
 ```yaml
     steps:
-      - uses: actions/checkout@v4          # 1. the PR's code
+      - uses: actions/checkout@v7          # 1. the PR's code
       - uses: actions/setup-node@v4        # 2. Node, with npm's download cache
         with:
           node-version: lts/*
@@ -206,7 +206,7 @@ jobs:
       - run: echo "switch the change off, then read it back"
 ```
 
-- **Deploy for real when you can.** For a scoped app in source control, deploy means applying the PR's branch (`ci/sn.sh` in `templates/atf-pipeline/`). On a practice instance where the change already exists, a small script can switch it on and off instead: PATCH `active` on the Business Rule and UI Policy through the Table API.
+- **Deploy for real when you can.** For a scoped app in source control, deploy means applying the PR's branch (`ci/sn.sh` in `templates/atf-pipeline/`). On a developer instance where the change already exists, a small script can switch it on and off instead: PATCH `active` on the Business Rule and UI Policy through the Table API.
 - **Read it back.** After changing a record, GET it again and fail the job if the value isn't what you set, or if the record wasn't found, or if the name matched more than one record. A deploy that "succeeded" without changing anything gives you a meaningless green.
 - **Reset switches off, never deletes.** A reset that deletes records (for example the worked example's `reset.js`) breaks the next deploy with "not found", and every run goes red until someone rebuilds the change. Keep destructive resets for by-hand demo reruns.
 - **What a red run means changes.** Once the pipeline turns the change on before testing, green is expected. Red now means the change is broken or the deploy failed, not that the change is missing. The "red without the fix, green with it" story has to come from a by-hand run instead.
@@ -231,7 +231,7 @@ jobs:
     outputs:
       atf: ${{ steps.filter.outputs.atf }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v3
         id: filter
         with:

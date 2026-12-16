@@ -1,6 +1,6 @@
 # Playwright starter
 
-A working Playwright project with UI and API tests and a GitHub Actions workflow. It comes from my Playwright lab, where every test was run red first and then green, locally and in CI. The walkthrough is in `docs/playwright-setup.md`.
+A working Playwright project with UI and API tests and a GitHub Actions workflow. Every test in it was run red first and then green, locally and in CI. The walkthrough is in `docs/playwright-setup.md`.
 
 | File | Copy to | What it does |
 | --- | --- | --- |
@@ -29,6 +29,6 @@ A working Playwright project with UI and API tests and a GitHub Actions workflow
 
 Updated Dec 9, 2026: the split setup (`pr-smoke.yml` and `nightly-full.yml`) was proven in a public sandbox repo with branch protection: a red required check blocked the merge; the gate passed in 33 s and the matrix nightly ran 11 tests in four parallel jobs; a temporary Firefox-only failure turned only `full (firefox)` red. Measurements and lessons are in `docs/playwright-setup.md`.
 
-Updated Dec 9, 2026: cross-browser and the page object, proven in the lab with 41 results green on macOS and on GitHub's `ubuntu-latest` (13 UI tests × 3 browsers + 2 API tests). This template keeps the first 3 UI tests, so it runs 11.
+Updated Dec 9, 2026: cross-browser and the page object, proven with 41 results green on macOS and on GitHub's `ubuntu-latest` (13 UI tests × 3 browsers + 2 API tests). This template keeps the first 3 UI tests, so it runs 11.
 
-Proven in the lab on Dec 8, 2026: 5 of 5 passing on macOS and on GitHub's `ubuntu-latest`, with a deliberate CI failure in between (red, report artifact with the trace, then green). Branch protection was not turned on there, so the check doesn't block merges until you require it.
+Proven on Dec 8, 2026: 5 of 5 passing on macOS and on GitHub's `ubuntu-latest`, with a deliberate CI failure in between (red, report artifact with the trace, then green). Branch protection was not turned on for that run, so the check doesn't block merges until you require it.

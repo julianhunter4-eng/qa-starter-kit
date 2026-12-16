@@ -1,6 +1,6 @@
 # User Story: High-risk Normal changes require a Justification
 
-**Story ID:** STRY-SAMPLE-003 (practice)
+**Story ID:** STRY-SAMPLE-003 (sample)
 **Table:** Change Request `[change_request]`
 **Persona:** Security operations engineer raising changes (role `itil`)
 
@@ -12,7 +12,7 @@
 
 ## Background
 
-- On the practice PDI, Risk choices are **High (2)**, **Moderate (3)** and **Low (4)**. Risk is set by hand: the property `glide.ui.risk_calculate_rule` is `ui_action`, so the *Calculate Risk* business rule does not overwrite it on save.
+- On the developer instance this was built on, Risk choices are **High (2)**, **Moderate (3)** and **Low (4)**. Risk is set by hand: the property `glide.ui.risk_calculate_rule` is `ui_action`, so the *Calculate Risk* business rule does not overwrite it on save.
 - **Justification** is an existing field on the form's **Planning** tab. Nothing makes it mandatory today (no UI Policy, Business Rule or Data Policy on it).
 
 ## Acceptance Criteria
@@ -50,9 +50,9 @@
 
 > **Build note:** the UI Policy Action can be added from the policy's related list or with the ATF Builder API (`/ui_policy_action`).
 
-> **Data impact:** the practice PDI has **38 active Normal changes with Risk = High and no Justification**. Once the Business Rule is active, each one is blocked from saving until someone adds a Justification. On a real instance this needs a data clean-up or a rule that only applies to new changes.
+> **Data impact:** the developer instance this was built on had **38 active Normal changes with Risk = High and no Justification**. Once the Business Rule is active, each one is blocked from saving until someone adds a Justification. On a real instance this needs a data clean-up or a rule that only applies to new changes.
 
 ## Definition of Done
 - UI Policy and Business Rule are captured in an update set.
-- The ATF tests in `atf-tests.md` pass on the practice PDI.
+- The ATF tests in `atf-tests.md` pass on the test instance.
 - A peer has reviewed the update set.

@@ -19,12 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     env:
-      SN_INSTANCE: ${{ secrets.SN_TEST_INSTANCE }}
+      SN_INSTANCE: ${{ secrets.SN_INSTANCE_URL }}
       SN_USER: ${{ secrets.SN_CI_USER }}
       SN_PASSWORD: ${{ secrets.SN_CI_PASSWORD }}
       APP_SCOPE: x_YOUR_SCOPE
       SUITE_SYS_ID: YOUR_REGRESSION_SUITE_SYS_ID
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash ci/sn.sh apply main
       - run: bash ci/sn.sh test 230

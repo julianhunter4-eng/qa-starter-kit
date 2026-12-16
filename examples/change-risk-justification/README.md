@@ -1,6 +1,6 @@
 # Worked example: High-risk Normal changes need a Justification
 
-A complete run of the story-to-test loop on a personal developer instance (Dec 2026). Instance-specific facts (choice values, record counts) are from that instance; check yours.
+A complete run of the story-to-test loop on a ServiceNow developer instance (Dec 2026). Instance-specific facts (choice values, record counts) are from that instance; check yours with `docs/new-instance-checklist.md`.
 
 | File | What it is |
 |---|---|

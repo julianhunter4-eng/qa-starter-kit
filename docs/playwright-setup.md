@@ -106,10 +106,10 @@ Each UI test runs in every browser project: `chromium` (Chrome, Edge), `firefox`
 
 ### Measure, then speed up: the Playwright container
 
-Time each step before choosing a fix: `gh run view <id> --json jobs` gives every step's start and end. In the lab, installing browsers was 60 s of an 80 s nightly and 22 to 64 s of a 44 to 89 s PR gate, while the tests took 14 s and 7 s.
+Time each step before choosing a fix: `gh run view <id> --json jobs` gives every step's start and end. In one measured setup, installing browsers was 60 s of an 80 s nightly and 22 to 64 s of a 44 to 89 s PR gate, while the tests took 14 s and 7 s.
 
 - **Caching the browsers (`actions/cache`) doesn't fix it:** it saves the browser download, not the Linux libraries that `--with-deps` installs from Ubuntu's package server, which was the slow, unreliable part. Playwright's docs don't recommend it either.
-- **Run in Playwright's image instead:** `container: image: mcr.microsoft.com/playwright:v1.65.2-noble` with `options: --user 1001` (GitHub's runner user, so the job can write to the checkout). Node, all three browsers and their libraries are already in it, so setup-node and the install step go. Result in the lab: the gate took 33 s and the nightly 45 s, with a steady 20 s image pull instead of a variable install.
+- **Run in Playwright's image instead:** `container: image: mcr.microsoft.com/playwright:v1.65.2-noble` with `options: --user 1001` (GitHub's runner user, so the job can write to the checkout). Node, all three browsers and their libraries are already in it, so setup-node and the install step go. Measured result: the gate took 33 s and the nightly 45 s, with a steady 20 s image pull instead of a variable install.
 - **The tag must match `@playwright/test` in `package-lock.json`.** Update both together, or tests fail with "Executable doesn't exist".
 
 ### Matrix: one job per browser
@@ -119,7 +119,7 @@ Time each step before choosing a fix: `gh run view <id> --json jobs` gives every
 - **`fail-fast: false`:** otherwise GitHub cancels the other jobs when one fails, and you can't tell one broken browser from all of them.
 - **One report name per job** (`full-regression-report-${{ matrix.project }}`), or the uploads collide.
 - **Cost:** each job pulls the image, so a tiny suite barely gets faster (42 s vs 45 s); a big one takes about as long as its slowest browser instead of the sum.
-- **Proven in the lab:** a temporary Firefox-only failure turned only `full (firefox)` red, and the other three still finished green.
+- **Proven:** a temporary Firefox-only failure turned only `full (firefox)` red, and the other three still finished green.
 
 ### Test a workflow change before it reaches main
 
@@ -163,4 +163,4 @@ What `CI=true` changes through the config: `retries: 2` (a test that passes on r
 | `cancel-in-progress: true`: each job has its own machine | `cancel-in-progress: false`: runs share one instance, so they queue |
 | Playwright container: browsers ready every run | A scheduled Client Test Runner that's always open |
 
-Line for interviews: "Same gate pattern in both: PR, automated tests, a pass or fail check, and a report as evidence. In Playwright the code under test lives in the repo. In ServiceNow you push the app to an instance first, then run ATF against it."
+In one line: "Same gate pattern in both: PR, automated tests, a pass or fail check, and a report as evidence. In Playwright the code under test lives in the repo. In ServiceNow you push the app to an instance first, then run ATF against it."

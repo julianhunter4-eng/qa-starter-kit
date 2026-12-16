@@ -51,7 +51,7 @@ var CONFIG = {
     IMPERSONATE_USER: 'Beth Anglin',          // must have the itil role
     TABLE: 'change_request',
     TYPE: 'normal',
-    RISK_HIGH: '2',                           // practice PDI: High = 2, Moderate = 3, Low = 4
+    RISK_HIGH: '2',                           // out-of-box: High = 2, Moderate = 3, Low = 4. Check sys_choice on your instance
     SHORT_DESCRIPTION: 'ATF high risk change',
     JUSTIFICATION: 'ATF: badge reader firmware update at HQ'
 };

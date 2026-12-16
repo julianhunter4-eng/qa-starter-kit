@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Instance Scan Course</title>
+<title>Instance Scan guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a patient senior dev coaching one person before an interview; plain, exact, no hype.
+/* VOICE: a patient senior dev walking a teammate through it; plain, exact, no hype.
    IDEA: a code-review report printed by a scanner: checks sweep rows of records, findings get flagged.
-   PICTURE: live scan of your change_request records, beam passing, two rows flagged, PDI category counts beside it.
+   PICTURE: a scan passing over change_request records, beam passing, two rows flagged, an example category split beside it.
    COLOUR and TYPE: ice #dff1f7 ground, ink #06222e, hot pink #ff2e7e for findings only; Space Grotesk 500 + Inter.
    LAYOUT: title over a wide scan panel; modules as calm bands with a sticky row of links; quiz at the end. */
 :root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b7d6e1,#1c4b5d);--mute:light-dark(#3d5c68,#9fc3d0);--hot:#ff2e7e;--ok:light-dark(#0b7a55,#5fe0b0);--deep:light-dark(#06222e,#03161e)}
@@ -80,7 +80,7 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
 
 <header class="band"><div class="wrap">
 <h1>Instance Scan: code review that runs itself</h1>
-<p class="lede">A hands-on course built on a personal developer instance and the change-risk example in this kit. ATF proves your rule <em>works</em>. Instance Scan proves it was <em>built well</em>. About 80 minutes, six modules, labs you run yourself, and a quiz.</p>
+<p class="lede">A hands-on guide for the team, built around the change-risk example in this kit. ATF proves a rule <em>works</em>. Instance Scan proves it was <em>built well</em>. About 80 minutes, six modules, exercises you run on a sub-production instance, and a quiz.</p>
 
 <div class="scan" aria-label="Illustration: a scan passing over change_request records and flagging findings">
   <div class="panel">
@@ -88,10 +88,10 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
     <div class="rows" id="rows"><div class="beam"></div></div>
   </div>
   <div class="panel">
-    <h3>Your PDI today</h3>
+    <h3>Example: active checks by category</h3>
     <div class="big">372</div><div>active checks</div>
     <div class="bars" id="bars"></div>
-    <div class="src">Read from scan_check on the practice PDI, 4 Dec 2026. Nightly scans finish at about 23:00; 7,882 findings are open.</div>
+    <div class="src">An example from one developer instance (Dec 2026). Run the query in Lab A to see your own instance's numbers.</div>
   </div>
 </div>
 <p class="note">The flagged rows in the picture are examples of what a check would catch, not real findings from your instance.</p>
@@ -109,9 +109,9 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
 <tbody>
 <tr><td>What it answers</td><td>Does the change behave correctly?</td><td>Is the change built safely and to best practice?</td></tr>
 <tr><td>How</td><td>Runs steps: opens forms, inserts records, asserts results</td><td>Reads records and code, matches them against checks</td></tr>
-<tr><td>Your demo</td><td>T1 fails at step 5, then passes 9/9 after the fix</td><td>Would flag a Business Rule that calls <code>current.update()</code> or a UI Policy with no conditions</td></tr>
+<tr><td>In the worked example</td><td>T1 fails at step 5, then passes 9/9 after the fix</td><td>Would flag a Business Rule that calls <code>current.update()</code> or a UI Policy with no conditions</td></tr>
 <tr><td>Speed</td><td>Seconds to minutes, needs a runner for form tests</td><td>Fast, headless, no browser needed</td></tr>
-<tr><td>Typical failure</td><td>"Expected field to be mandatory"</td><td>"Insecure GlideRecord call" (one of your PDI's High checks)</td></tr>
+<tr><td>Typical failure</td><td>"Expected field to be mandatory"</td><td>"Insecure GlideRecord call" (an out-of-box High check)</td></tr>
 </tbody></table></div>
 <p>They are partners, not rivals: a change can pass every ATF test and still be hard to upgrade, slow, or insecure. The usual quality gate runs both, scan first because it is cheaper.</p>
 <label class="done"><input type="checkbox" data-k="m1"> I can explain the difference in two sentences</label>
@@ -121,9 +121,9 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
 <h2>2. Six words and you can read any scan</h2>
 <div class="grid2">
 <div class="box"><h3>Check</h3><p>One rule, such as "Insecure GlideRecord Calls". Has a category, a priority, a description and a resolution. Table: <code>scan_check</code>.</p></div>
-<div class="box"><h3>Check type</h3><p><b>Table Check</b> (filter on one table, optional script per record), <b>Column Type Check</b> (every field of a type, such as all script fields), <b>Script Only Check</b> (free script), <b>Linter Check</b> (walks the parsed JavaScript). Your PDI has 281 Script Only, 84 Table and 7 Column Type checks active.</p></div>
-<div class="box"><h3>Suite</h3><p>A named group of checks you run together. Your PDI ships 14, including "Scoped App Definitions", "Instance Security Hardening Settings" and two "ATF Health Check" suites. Table: <code>scan_check_suite</code>.</p></div>
-<div class="box"><h3>Scan result</h3><p>One run of a scan: what was scanned, when, its state. Your nightly ones are type "Instance Scan", state Complete. Table: <code>scan_result</code>.</p></div>
+<div class="box"><h3>Check type</h3><p><b>Table Check</b> (filter on one table, optional script per record), <b>Column Type Check</b> (every field of a type, such as all script fields), <b>Script Only Check</b> (free script), <b>Linter Check</b> (walks the parsed JavaScript). Most out-of-box checks are Script Only checks, then Table checks.</p></div>
+<div class="box"><h3>Suite</h3><p>A named group of checks you run together. Instances ship a dozen or more, including "Scoped App Definitions", "Instance Security Hardening Settings" and two "ATF Health Check" suites. Table: <code>scan_check_suite</code>.</p></div>
+<div class="box"><h3>Scan result</h3><p>One run of a scan: what was scanned, when, its state. Scheduled nightly scans show as type "Instance Scan", state Complete. Table: <code>scan_result</code>.</p></div>
 <div class="box"><h3>Finding</h3><p>One record that broke one check, linked to the source record so you can open it. Table: <code>scan_finding</code>.</p></div>
 <div class="box"><h3>Category and priority</h3><p>Categories: Security, Performance, Upgradability, Manageability, User Experience. Priority 1 Critical to 4 Low. Triage on these two.</p></div>
 </div>
@@ -135,19 +135,19 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
 <div class="scroll"><table class="stack">
 <thead><tr><th>Scan</th><th>What it covers</th><th>When you'd use it</th></tr></thead>
 <tbody>
-<tr><td>Full scan</td><td>Every active check against the whole instance</td><td>Health checks, the nightly job you already have</td></tr>
+<tr><td>Full scan</td><td>Every active check against the whole instance</td><td>Health checks, often a scheduled nightly job</td></tr>
 <tr><td>Suite scan</td><td>One suite against the instance</td><td>A focused audit, such as security hardening</td></tr>
 <tr><td>Point scan</td><td>Every applicable check against one record</td><td>"Is the Business Rule I just wrote OK?"</td></tr>
 <tr><td>Update set scan</td><td>A suite against the records in one or more update sets</td><td>Before promoting a story's update set</td></tr>
 <tr><td>Scoped app scan</td><td>A suite against one scoped application</td><td>Before publishing an app or Store submission</td></tr>
 </tbody></table></div>
-<p>The point and update-set scans are the ones that matter for a developer's daily loop: they only report on <b>what you changed</b>, so you aren't buried under the 7,882 findings the instance already has.</p>
+<p>The point and update-set scans are the ones that matter for a developer's daily loop: they only report on <b>what you changed</b>, so you aren't buried under the thousands of findings an instance often already has.</p>
 <label class="done"><input type="checkbox" data-k="m3"> I know which scan to run before promoting an update set</label>
 </div></section>
 
 <section class="band alt" id="m4"><div class="wrap">
 <h2>4. Reading findings: triage, don't boil the ocean</h2>
-<p>Your PDI has 7,882 open findings. That is normal: a PDI is full of demo data and out-of-box settings, and 302 of the 372 active checks are Security checks from the Security Center suites. The skill is not fixing them all, it's deciding what matters.</p>
+<p>An instance can have thousands of open findings. That is normal: sub-production instances carry demo data and out-of-box settings, and most active checks are Security checks from the Security Center suites. The skill is not fixing them all, it's deciding what matters.</p>
 <ol>
 <li><b>New before old.</b> Gate on findings in <em>your</em> update set or app. Old debt goes on a backlog.</li>
 <li><b>Priority first.</b> Critical and High block; Moderate and Low get a ticket or a reason.</li>
@@ -156,10 +156,10 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
 <li><b>Rescan.</b> Same as fail-first in ATF: prove the finding is gone.</li>
 </ol>
 <div class="lab"><h3>Lab A: look around (read-only, 15 min)</h3><ol>
-<li>In the practice PDI, filter the navigator for <b>Instance Scan</b>. Open <b>Checks</b>; group the list by Category, then by Priority. Compare with the bars at the top of this page.</li>
+<li>On a sub-production instance, filter the navigator for <b>Instance Scan</b>. Open <b>Checks</b>; group the list by Category, then by Priority. Compare with the bars at the top of this page.</li>
 <li>Open "Insecure GlideRecord Calls". Read its description, resolution and script. Note its type: Script Only Check.</li>
 <li>Open <b>Suites</b> → "ATF Health Check: ATF Core". Which checks does it hold? This is a scan <em>about</em> your ATF setup.</li>
-<li>Open <b>Scan Results</b> and the newest nightly run. Open one finding end to end and follow its link to the source record. (On the practice instance, the nightly scan flagged the CI service user for roles assigned directly instead of through a group.)</li>
+<li>Open <b>Scan Results</b> and the newest nightly run. Open one finding end to end and follow its link to the source record. (A common one: the CI service user flagged for roles assigned directly instead of through a group.)</li>
 <li>Compare with a run that has hundreds of findings: group them by Check and see which checks make the noise.</li>
 </ol></div>
 <label class="done"><input type="checkbox" data-k="m4"> I did Lab A</label>
@@ -167,7 +167,7 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
 
 <section class="band" id="m5"><div class="wrap">
 <h2>5. Write a check from a mistake you've actually made</h2>
-<p>Custom checks turn your team's lessons into rules. Your atf-from-story skill already has a list of platform gotchas; a check does the same job for code. Two good first checks:</p>
+<p>Custom checks turn your team's lessons into rules. The atf-from-story skill already has a list of platform gotchas; a check does the same job for code. Two good first checks:</p>
 <div class="grid2">
 <div class="box"><h3>Table Check</h3><p>"Business Rule calls current.update()": table <code>sys_script</code>, condition Active is true. Script below flags each matching record.</p></div>
 <div class="box"><h3>Table Check, no script</h3><p>"UI Policy with no conditions": table <code>sys_ui_policy</code>, condition Active is true AND Conditions is empty. With no script, every matching record becomes a finding.</p></div>
@@ -181,21 +181,21 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
         finding.increment();                 // record one finding
     }
 })(finding, current);</code></pre></div>
-<p class="note">This matches the out-of-box Table Checks on the practice instance (for example "Securing Record Producers"). Simpler alternative with no script: set the conditions to Active is true AND Script contains <code>current.update()</code>, leave Advanced off, and every matching record becomes a finding. The script version is for logic a condition can't express.</p>
+<p class="note">This matches the out-of-box Table Checks (for example "Securing Record Producers"). Simpler alternative with no script: set the conditions to Active is true AND Script contains <code>current.update()</code>, leave Advanced off, and every matching record becomes a finding. The script version is for logic a condition can't express.</p>
 <div class="lab"><h3>Lab B: write it, then prove it (you build this yourself, 25 min)</h3><ol>
 <li>Instance Scan → Checks → New → <b>Table Check</b>. Name "QA Check - BR calls current.update()", category Performance, priority 2 - High, table sys_script, condition Active is true, Advanced on, paste the script.</li>
 <li>Write the description and resolution: "Calling current.update() in a Business Rule saves the record again and can recurse. In a before rule, set fields on current; in an after rule, use a separate GlideRecord."</li>
 <li><b>Fail first:</b> create a throwaway BR "QA Test BR - scan bait" on change_request, Active on but Insert and Update both unticked (so it never fires), with <code>current.update();</code> in its script. Run a point scan on it. Expect one finding.</li>
 <li><b>Pass:</b> remove the line, rescan, expect zero. Then delete the bait BR.</li>
-<li>Point-scan your demo Business Rule "Block High risk change w/o Justification" next time it exists. It should come back clean.</li>
+<li>If you built the worked example's Business Rule "Block High risk change w/o Justification", point-scan it. It should come back clean.</li>
 </ol></div>
-<p>Same loop as your ATF demo: fail first, fix, pass. That's the story to tell.</p>
+<p>Same loop as ATF: fail first, fix, pass.</p>
 <label class="done"><input type="checkbox" data-k="m5"> I wrote a custom check and saw it fail and pass</label>
 </div></section>
 
 <section class="band alt" id="m6"><div class="wrap">
-<h2>6. Put the scan in front of ATF in your GitHub pipeline</h2>
-<p>The CI/CD API you already use for ATF also starts scans. Each call returns a progress id that you poll at <code>/api/sn_cicd/progress/{id}</code>, exactly as your workflow does now.</p>
+<h2>6. Put the scan in front of ATF in the GitHub pipeline</h2>
+<p>The CI/CD API you already use for ATF also starts scans. Each call returns a progress id that you poll at <code>/api/sn_cicd/progress/{id}</code>, exactly as <code>ci/atf-suite.yml</code> does.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Endpoint (POST)</th><th>Scans</th></tr></thead>
 <tbody>
@@ -204,7 +204,7 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
 <tr><td><code>/api/sn_cicd/instance_scan/suite_scan/{suite_sys_id}/update_sets</code></td><td>A suite against update sets you name in the body</td></tr>
 <tr><td><code>/api/sn_cicd/instance_scan/suite_scan/{suite_sys_id}/scoped_apps</code></td><td>A suite against scoped apps you name in the body</td></tr>
 </tbody></table></div>
-<p>A sketch of the extra job in <code>.github/workflows/atf-ci.yml</code>, running before the ATF step:</p>
+<p>A sketch of the extra step in the ATF workflow, running before the suite starts:</p>
 <div class="codewrap"><button class="copy" type="button">Copy</button>
 <pre><code>      - name: Point scan the Justification Business Rule
         run: |
@@ -213,7 +213,7 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
           echo "$RESP" | jq .
           # then poll /api/sn_cicd/progress/{id} like the ATF step,
           # read the findings and fail the job on any Critical or High</code></pre></div>
-<p class="note">Not built yet, and nothing here changes your instance. Your CI user may need an extra role to start scans; that's a role change, so it's your call before anyone adds it.</p>
+<p class="note">A sketch, not a tested workflow. The CI user may need an extra role to start scans; that's a role change, so agree it with the instance's admins first. <code>templates/atf-pipeline/ci/sn.sh scan</code> has the suite-scan version of the call (checked against a mock API only).</p>
 <label class="done"><input type="checkbox" data-k="m6"> I can sketch where the scan goes in the pipeline</label>
 </div></section>
 
@@ -224,7 +224,7 @@ pre{background:var(--deep);color:#dff1f7;padding:44px 16px 16px;border-radius:12
 <button class="copy" style="position:static;margin-top:8px" type="button" id="reset">Start the quiz again</button>
 </div></section>
 
-<footer class="band"><div class="wrap note">Built Dec 2026 on a personal developer instance. The numbers are from that instance (read-only queries) and will differ on yours; the endpoints and check script follow ServiceNow's documented patterns, so confirm field labels on your release.</div></footer>
+<footer class="band"><div class="wrap note">Written Dec 2026. Example numbers come from one developer instance and will differ on yours; the endpoints and check script follow ServiceNow's documented patterns, so confirm field labels on your release.</div></footer>
 
 <script>
 {
@@ -244,10 +244,10 @@ const Q=[
 ["You wrote a before Business Rule that calls current.update(). Which tool flags it without running anything?",["ATF","Instance Scan","The Client Test Runner"],1,"Instance Scan reads the script statically. ATF would only notice if a test happened to trip over the side effect."],
 ["T1 passes 9/9. A suite scan of the same update set reports one High finding. What do you do?",["Ship it: the tests pass","Fix it or document an exception before promoting","Delete the check"],1,"Passing tests prove behaviour, not build quality. Gate on new Critical and High findings, and write down any deliberate exception."],
 ["Which check type flags every active UI Policy whose Conditions field is empty, with no script?",["Table Check","Linter Check","Script Only Check"],0,"A Table Check with a filter on sys_ui_policy turns each matching record into a finding."],
-["On your PDI, which category holds most of the active checks?",["Performance","Upgradability","Security"],2,"302 of 372 active checks are Security, mostly from the Security Center suites."],
+["On a typical instance, which category holds most of the active checks?",["Performance","Upgradability","Security"],2,"Most active checks are Security, mostly from the Security Center suites."],
 ["You want findings only for the records in your story's update set. Which scan?",["Full scan","Suite scan on the update set","Point scan on change_request"],1,"An update-set scan reports only on what the change contains, so old instance debt doesn't drown it."],
 ["What does a point scan cover?",["One record","One table","One suite"],0,"A point scan runs every applicable check against a single record, such as the Business Rule you just wrote."],
-["In your GitHub pipeline, where does the scan go?",["After ATF, only nightly","Before ATF, gating on new Critical and High","Instead of ATF"],1,"Scanning is cheap and needs no runner, so it fails fast before the slower ATF suite. It complements ATF, it doesn't replace it."],
+["In the GitHub pipeline, where does the scan go?",["After ATF, only nightly","Before ATF, gating on new Critical and High","Instead of ATF"],1,"Scanning is cheap and needs no runner, so it fails fast before the slower ATF suite. It complements ATF, it doesn't replace it."],
 ["In a Table Check script, what does finding.increment() do?",["Deletes the record","Raises the check's priority","Records a finding for the current record"],2,"current is the record being scanned; setCurrentSource(current) links the finding to it and increment() records it."]
 ];
 const qs=document.getElementById('qs');

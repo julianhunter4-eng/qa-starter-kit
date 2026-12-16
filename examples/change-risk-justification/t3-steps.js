@@ -32,7 +32,7 @@ var CONFIG = {
     IMPERSONATE_USER: 'Beth Anglin',          // must have the itil role
     TABLE: 'change_request',
     TYPE: 'normal',
-    RISK_HIGH: '2',                           // practice PDI: High = 2, Moderate = 3, Low = 4
+    RISK_HIGH: '2',                           // out-of-box: High = 2, Moderate = 3, Low = 4. Check sys_choice on your instance
     RISK_MODERATE: '3',
     SHORT_DESCRIPTION: 'ATF moderate risk change'
 };

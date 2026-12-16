@@ -14,7 +14,7 @@ Starter files for an ATF merge gate on GitHub Actions. The full walkthrough is i
 
 - `x_YOUR_SCOPE`: the scoped app's scope.
 - `YOUR_GATE_SUITE_SYS_ID`, `YOUR_REGRESSION_SUITE_SYS_ID`: copied from each suite's form header.
-- Repository secrets `SN_TEST_INSTANCE`, `SN_CI_USER`, `SN_CI_PASSWORD`, and the same names inside the `uat` and `production` environments for `release.yml`. Never put a password in these files.
+- Repository secrets `SN_INSTANCE_URL` (`https://YOUR_INSTANCE.service-now.com`), `SN_CI_USER`, `SN_CI_PASSWORD` (the same names as `ci/atf-suite.yml`), and the same names inside the `uat` and `production` environments for `release.yml`. Never put a password in these files.
 - If the repo keeps scripts somewhere other than `ci/`, change the `bash ci/sn.sh` lines.
 
 ## Status
