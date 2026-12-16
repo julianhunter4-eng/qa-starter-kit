@@ -1,4 +1,4 @@
-# Platform gotchas found by running real tests (practice PDI, Dec 2026)
+# Platform gotchas found by running real tests (developer instance, Dec 2026)
 
 Check these before finalising a plan or build script. Each one broke a real run.
 

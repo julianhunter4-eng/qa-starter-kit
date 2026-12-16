@@ -17,7 +17,7 @@ The order: get the instances ready, build the tests, connect the three links, ad
 
 ## 1. Get the instances ready
 
-- **Instances:** a dev instance where the fix and tests are built, and a separate test instance where CI runs. In a lab one PDI can play both; say so when you describe it.
+- **Instances:** a dev instance where the fix and tests are built, and a separate test instance where CI runs. On a single developer instance one instance can play both; say so when you report results.
 - **Test execution on:** on dev and on the test instance, turn on test and test suite execution under Automated Test Framework > Administration > Properties. It's off by default and stays off in production.
 - **Roles in dev:** building tests and suites takes `atf_test_designer` or `atf_test_admin`. Linking the app to GitHub usually takes admin.
 - **A browser for form tests:** while you build, the Client Test Runner module opens one in your own session. For CI, open the Scheduled Client Test Runner module on the test instance in its own window, check it shows under Active Scheduled Test Runners, and keep that screen from locking. ServiceNow suggests a virtual machine, since a locked laptop slows runs until steps time out. The other options are Cloud Runner, where the company has it, or a gate that stays server-side.
@@ -156,7 +156,7 @@ A workflow that only calls `testsuite/run` needs link 3 alone. `apply_changes` n
 ### Link 3: GitHub Actions to the test instance
 
 1. **A CI service account.** On the test instance: User Administration > Users > New. A user ID like `svc_atf_ci`, tick Web service access only so nobody can sign in to the UI with it, save, set a password, and add the role `sn_cicd.sys_ci_automation`. Never a person's admin account.
-2. **GitHub secrets.** In the repo: Settings > Secrets and variables > Actions > New repository secret. Add `SN_TEST_INSTANCE` (`YOUR_INSTANCE.service-now.com`), `SN_CI_USER` and `SN_CI_PASSWORD`. They never go in the workflow file.
+2. **GitHub secrets.** In the repo: Settings > Secrets and variables > Actions > New repository secret. Add `SN_INSTANCE_URL` (`https://YOUR_INSTANCE.service-now.com`), `SN_CI_USER` and `SN_CI_PASSWORD`. They never go in the workflow file.
 3. **Prove it by hand.** Run the calls in `templates/atf-pipeline/by-hand.sh` as the CI user. A progress id back means the link works.
 
 **Two logins, never swapped:** Studio reaches GitHub with a GitHub token. The workflow reaches ServiceNow with the CI service account. Neither is anyone's own admin password.
@@ -265,7 +265,7 @@ A gate you haven't seen fail isn't proven. Run these once and keep the run links
 `release.yml` runs the gate suite again on `main`, publishes the app to the company app repo as a new version (`POST /app_repo/publish`), installs it on UAT (`POST /app_repo/install`), then waits for a required reviewer on the production environment before installing on prod. `POST /app_repo/rollback` returns to the last good version. Nightly regression and an Instance Scan suite keep running alongside.
 
 - **Global scope:** the pipeline moves the scoped app only. Global changes still travel by update set.
-- **Lab honesty:** publish and install need instances that share a company app repo, so one PDI can't run this part. Walk through the design; don't claim to have run it.
+- **Not yet proven:** publish and install need instances that share a company app repo, so a single developer instance can't run this part. Treat it as a design until it has run on the team's instances.
 
 ## Troubleshooting
 

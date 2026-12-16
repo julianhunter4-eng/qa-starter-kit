@@ -1,6 +1,6 @@
 # User Story: P1 incidents require an Assignment group
 
-**Story ID:** STRY-SAMPLE-001 (practice)
+**Story ID:** STRY-SAMPLE-001 (sample)
 **Table:** Incident `[incident]`
 **Persona:** Service Desk agent (role `itil`)
 

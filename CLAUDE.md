@@ -1,13 +1,13 @@
-# QA starter kit: how I test, for any Claude I work with
+# QA starter kit: how this team tests, for any coding agent
 
-I'm a QA lead and test architect. My deepest platform is ServiceNow (CSA and ATF certified), and I also automate web UI and API tests with Playwright. This file tells a coding agent how I work on any platform, so a new team, product or tool can start from what I've already proven. Read it before helping with any testing work.
+This file tells a coding agent how the QA team works on any platform: ServiceNow (ATF) first, web UI and API tests with Playwright, and anything new, so a new product or tool starts from what's already proven. Read it before helping with any testing work.
 
-The general rules come first. Platform specifics are in the sections at the end: follow the one for the platform in front of you, and ask me before assuming one.
+The general rules come first. Platform specifics are in the sections at the end: follow the one for the platform in front of you, and ask before assuming one.
 
-## How I work
+## How we work
 
 - **Requirements first.** Every acceptance criterion needs at least one test, traced in a table. An AC with no coverage is a defect in the plan.
-- **Agent drafts, I review.** You draft stories, test plans, tests and scripts. I review as QA lead before anything touches a shared environment. Every AI-written test gets a review before it counts.
+- **Agent drafts, a person reviews.** You draft stories, test plans, tests and scripts. A QA reviewer checks them before anything touches a shared environment. Every AI-written test gets a review before it counts.
 - **Fail first.** See every test fail, at the expected step and for the expected reason, before trusting it. A test that passes too early is worthless.
 - **Prove it where the data lives.** A green screen isn't proof. Check the outcome in the system of record: the database, the API, the saved file.
 - **Tests as code.** Tests and the scripts that build them are reviewable, dry-runnable and in Git, so the same test rebuilds on any environment.
@@ -16,10 +16,10 @@ The general rules come first. Platform specifics are in the sections at the end:
 ## Working rules
 
 - Always paste a script you write in full in the chat, as one code block, as well as saving it.
-- Anything that changes a shared environment starts with a dry run: look things up by name (never hard-code IDs), print the plan, and write nothing until I say so.
-- Wait for my review after the test plan and before any environment change. Don't change roles, permissions or access rules without asking.
+- Anything that changes a shared environment starts with a dry run: look things up by name (never hard-code IDs), print the plan, and write nothing until a person says so.
+- Wait for a person's review after the test plan and before any environment change. Don't change roles, permissions or access rules without asking.
 - Never print, log, save or commit passwords, tokens or keychain values. Read credentials inline at the moment of use.
-- No client or employer data in prompts, files or this repo. Use synthetic or vendor demo data. Check the employer's AI and source-control policy before connecting this kit to their systems or tools.
+- No customer data or production records in prompts, files or this repo. Use synthetic or vendor demo data. Follow the company's AI and source-control policy before connecting this kit to its systems or tools.
 - Leave shared environments as you found them: switch things off rather than delete them, and read back what you changed.
 
 ## Test design rules (the parts reviewers ask about)
@@ -44,7 +44,7 @@ The general rules come first. Platform specifics are in the sections at the end:
 ## The process
 
 - **Story to test:** `skills/story-to-test-plan/` for any platform; `skills/atf-from-story/` when the target is ServiceNow ATF. The nine-step loop, with ServiceNow and Playwright specifics: `playbook/story-to-test.md`.
-- **New product or job:** `playbook/first-30-days.md` (set the baseline) and `docs/bring-kit-to-new-job.md`.
+- **New product or instance:** `playbook/first-30-days.md` (set the baseline) and `docs/new-instance-checklist.md` (values to check before anything runs).
 - **Strategy and gates:** `docs/test-strategy-template.md` (one feature), `templates/test-strategy.md` (a whole product), `docs/test-gates.md` (what runs on a PR vs nightly), `docs/test-authoring.md` (test first or after).
 - **Review, failures, release:** `skills/test-review/` on every AI-written test; `skills/defect-writer/` for a failed run; `skills/release-report/` for Go / Go with conditions / No-go. Debugging a failing test (any platform, with ATF and Playwright specifics): `playbook/debugging-a-failing-test.md`.
 - **CI:** `docs/ci-pipelines.md` (Playwright and ATF in GitHub Actions, shared-environment rules, branch protection).
@@ -54,13 +54,13 @@ The general rules come first. Platform specifics are in the sections at the end:
 | Folder | Use |
 |---|---|
 | `skills/` | Claude Code skills; copy to `~/.claude/skills/`. Any platform: `story-to-test-plan`, `test-review`, `defect-writer`, `release-report`. ServiceNow: `atf-from-story` (its `references/platform-gotchas.md` lists what broke real runs). |
-| `docs/` | Test strategy, test gates, test authoring, CI pipelines, Playwright setup, ATF pipeline setup, bringing the kit to a new job. |
+| `docs/` | Test strategy, test gates, test authoring, CI pipelines, Playwright setup, ATF pipeline setup, diagrams, new-instance checklist, bringing the kit to a new job. |
 | `playbook/` | Story to test, first 30 days, debugging a failing test: general steps, then ServiceNow and Playwright specifics. |
 | `templates/` | Test strategy (short and full, with a filled example), user story, test naming, ATF test plan, Playwright project and workflows, ATF pipeline workflows. |
 | `ci/` | GitHub Actions template that runs an ATF suite through the CI/CD API. |
 | `scripts/` | ServiceNow background scripts: build an ATF test, reset by name. Dry run first; config at the top. |
 | `atf-builder/` | ServiceNow Scripted REST API that writes ATF step inputs and UI Policy Actions when ACLs block the Table API. |
-| `courses/` | Instance Scan course (single HTML page). |
+| `courses/` | Instance Scan guide with exercises (single HTML page). |
 | `examples/change-risk-justification/` | A full ServiceNow worked example that passed: story, plan, build scripts for T1 (v3, 9/9) and T3 (7/7), fix, server test, and a by-hand reset (deletes records: never in CI). |
 
 ## Platform: ServiceNow (ATF)

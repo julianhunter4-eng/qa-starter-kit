@@ -25,8 +25,9 @@ How to move this kit from a personal GitHub repo into an employer's repo, as a r
    git checkout -b add-qa-starter-kit
    ```
 
-5. Copy the kit's pieces into their repo folder: `CLAUDE.md`, the `.claude` folder (it holds the skills), `docs`, and any templates or scripts you want. Leave out the kit's `.git` folder.
-   - `.claude` is hidden. On a Mac press Cmd+Shift+. in Finder; on Windows use View, then Show, then Hidden items.
+5. Copy the kit's pieces into their repo folder: `CLAUDE.md`, `README.md`, `CONTRIBUTING.md`, `skills`, `docs`, `.github`, and any templates, scripts or examples you want. Leave out the kit's `.git` folder.
+   - `.github` is hidden. On a Mac press Cmd+Shift+. in Finder; on Windows use View, then Show, then Hidden items.
+   - Each person installs the skills on their own machine with `cp -R skills/* ~/.claude/skills/` (see the README's Day one).
    - If they already have a `CLAUDE.md` or `README`, add your text to theirs instead of replacing it.
 
 6. Commit and push:
@@ -45,6 +46,7 @@ How to move this kit from a personal GitHub repo into an employer's repo, as a r
 
 ## After it's merged
 
+- Work through `docs/new-instance-checklist.md` for each instance the tests run on.
 - Edit `CLAUDE.md` for their setup: instances, scoped apps or update sets, naming rules, test data rules.
 - If they don't use GitHub Actions (for example Azure DevOps or Jenkins), keep the ATF API calls and rewrite the pipeline wrapper.
 - Ask their admins for an integration user with the `sn_cicd.sys_ci_automation` role for CI runs.

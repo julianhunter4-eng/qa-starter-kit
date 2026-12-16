@@ -22,12 +22,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      SN_INSTANCE: ${{ secrets.SN_TEST_INSTANCE }}
+      SN_INSTANCE: ${{ secrets.SN_INSTANCE_URL }}
       SN_USER: ${{ secrets.SN_CI_USER }}
       SN_PASSWORD: ${{ secrets.SN_CI_PASSWORD }}
       SUITE_SYS_ID: YOUR_GATE_SUITE_SYS_ID
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash ci/sn.sh apply main
       - run: bash ci/sn.sh test 40
       # Publish exactly what just passed, from the same instance.
@@ -38,11 +38,11 @@ jobs:
     runs-on: ubuntu-latest
     environment: uat                          # holds the UAT instance's secrets
     env:
-      SN_INSTANCE: ${{ secrets.SN_INSTANCE }}
+      SN_INSTANCE: ${{ secrets.SN_INSTANCE_URL }}
       SN_USER: ${{ secrets.SN_CI_USER }}
       SN_PASSWORD: ${{ secrets.SN_CI_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash ci/sn.sh install "$VERSION"
 
   install-prod:
@@ -50,9 +50,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: production                   # waits here for a required reviewer
     env:
-      SN_INSTANCE: ${{ secrets.SN_INSTANCE }}
+      SN_INSTANCE: ${{ secrets.SN_INSTANCE_URL }}
       SN_USER: ${{ secrets.SN_CI_USER }}
       SN_PASSWORD: ${{ secrets.SN_CI_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash ci/sn.sh install "$VERSION"

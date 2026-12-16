@@ -1,6 +1,6 @@
 ---
 name: atf-from-story
-description: Turn a ServiceNow requirement or user story into testable acceptance criteria and a ServiceNow Automated Test Framework (ATF) test plan, with form-based steps, Run Server Side Script steps using GlideRecord, negative and positive cases, and an AC-to-step traceability table. Use this whenever the user mentions ATF, Automated Test Framework, ServiceNow test plans, test cases for a UI Policy, Business Rule, Client Script or Data Policy, writing acceptance criteria for a ServiceNow story, or practising ServiceNow QA or developer interview work, even if they don't say "ATF" explicitly (for example "how would I test that P1 incidents need a group?").
+description: Turn a ServiceNow requirement or user story into testable acceptance criteria and a ServiceNow Automated Test Framework (ATF) test plan, with form-based steps, Run Server Side Script steps using GlideRecord, negative and positive cases, and an AC-to-step traceability table. Use this whenever the user mentions ATF, Automated Test Framework, ServiceNow test plans, test cases for a UI Policy, Business Rule, Client Script or Data Policy, writing acceptance criteria for a ServiceNow story, even if they don't say "ATF" explicitly (for example "how would I test that P1 incidents need a group?").
 ---
 
 # ATF from a user story
@@ -91,11 +91,11 @@ Notes: use `getValue()` for stored values (choice fields compare as strings, for
 
 ## 6. Explain it
 
-After saving, explain each test step by step in plain language: what the step does, why it's there, and which AC it proves. Explain each GlideRecord line in the scripts. Point out the QA-lead choices (role impersonation, created test data, split negative and positive steps, DB re-reads) because those are the parts reviewers and interviewers ask about. Say that the plan hasn't been run on an instance, so step options and field labels may need small changes.
+After saving, explain each test step by step in plain language: what the step does, why it's there, and which AC it proves. Explain each GlideRecord line in the scripts. Point out the QA-lead choices (role impersonation, created test data, split negative and positive steps, DB re-reads) because those are the parts reviewers ask about. Say that the plan hasn't been run on an instance, so step options and field labels may need small changes.
 
 ## 7. Build script (when asked)
 
-Use `references/example-build-script.js` as the template. It passed 9/9 on a real instance. Keep its structure:
+Use `references/example-build-script.js` as the template. It passed 9/9 on a real instance. It builds the change-risk example (`examples/change-risk-justification/`), not the incident example above, so take its structure, not its steps. Keep its structure:
 - `DRY_RUN: true` by default: look everything up by name (users, roles, step configs, input variables, choice values, fields) and print one "Plan N" line per step. Write nothing.
 - With `DRY_RUN: false`: create the test (name, description), insert each step, fill its inputs in `sys_variable_value`, re-save the step, read every input back and warn on mismatches.
 - Use `{{Sn}}` placeholders for data pills, replaced by real step sys_ids as steps are created.

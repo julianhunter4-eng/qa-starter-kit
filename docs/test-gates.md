@@ -68,6 +68,6 @@ The bad change is already on `main`, so treat it as urgent:
 
 A check that doesn't block is advice. On `main`: require a pull request, require the gate's check by its job name (it appears only after it has run once), require branches to be up to date, and include administrators so nobody bypasses it. Renaming the job renames the check: update the required check in the same change, or pull requests wait forever for the old name.
 
-## Interview line
+## In one paragraph
 
 "Every pull request has to pass the story's own tests and a smoke suite, so we know the new feature works and the basics still do. Full regression runs nightly and before every release, not on every merge, because with several merges a day it would queue up, and with ATF a full run can take hours. If the nightly breaks, we find the merge, fix or revert, and add a test to the gate so it can't slip through again."

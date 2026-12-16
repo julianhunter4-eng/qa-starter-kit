@@ -1,6 +1,6 @@
 /**
  * Scripted REST API "ATF Builder" (global): resource scripts.
- * API ID: atf_builder. Base path on the practice PDI: /api/<namespace>/atf_builder (global namespace = company code).
+ * API ID: atf_builder. Base path: /api/<namespace>/atf_builder (global namespace = company code).
  * Each resource: POST, requires authentication, body JSON. Each one is a single line that hands
  * off to the ATFBuilder Script Include.
  */

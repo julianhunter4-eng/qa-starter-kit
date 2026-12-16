@@ -1,7 +1,7 @@
 /**
  * reset.js: ServiceNow background script (Scripts - Background, scope: global)
  *
- * Resets the change risk demo (STRY-SAMPLE-003) on the practice PDI by deleting:
+ * Resets the change risk demo (STRY-SAMPLE-003) on a developer instance by deleting:
  *   1. ATF test "QA Test - High Risk Change Needs Justification - Form",
  *      its steps and its run results
  *   2. UI Policy "Change - High risk Normal requires Justification" and its UI Policy Actions
