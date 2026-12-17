@@ -17,7 +17,7 @@ They talk in only two places:
 2. **GitHub Action to ServiceNow:** the Action calls the test instance's CI/CD API: load this branch, run this suite, report the result.
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
 flowchart TD
     A["Dev instance<br/>Dev builds the fix,<br/>QA builds the tests"] -->|Studio commit| B["GitHub branch<br/>and pull request"]
     B -->|"PR opened or new push"| C["GitHub Action"]

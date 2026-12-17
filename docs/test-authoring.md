@@ -7,7 +7,7 @@ How to write a test you can trust, and why each test fails first. This is the fu
 A test that has only ever passed proves nothing. It might check the wrong field or the wrong record, or pass whatever the app does. Seeing it go red first, for the right reason, is what earns it a place in the suite.
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     A["Story and<br/>acceptance criteria"] --> B["Write the test<br/>from the criteria"]
     B --> C{"Run it before the<br/>feature is built"}
