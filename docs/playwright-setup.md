@@ -5,15 +5,16 @@ How to stand up UI and API test automation with Playwright, run it on every pull
 ## The big picture
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "14px"}, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
-    P[Pull request] --> A[GitHub Actions<br/>fresh ubuntu machine]
-    A --> C[checkout the PR's code<br/>npm ci<br/>install the browsers]
-    C --> W[webServer starts json-server<br/>from fresh seed data]
-    W --> U[UI tests<br/>chromium, firefox, webkit]
-    W --> I[API tests<br/>api project, no browser]
-    U --> R[HTML report + traces<br/>uploaded as an artifact]
-    I --> R
-    R --> K[pass / fail check on the PR]
+    P["Pull request"] --> A["GitHub Actions<br/>fresh Ubuntu machine"]
+    A --> C["Check out the PR's code,<br/>npm ci, install browsers"]
+    C --> W["webServer starts<br/>json-server from<br/>fresh seed data"]
+    W --> U["UI tests<br/>Chromium, Firefox,<br/>WebKit"]
+    W --> I["API tests<br/>api project,<br/>no browser"]
+    U --> Rp["HTML report and traces<br/>uploaded as an artifact"]
+    I --> Rp
+    Rp --> K["Pass or fail<br/>check on the PR"]
 ```
 
 ## 1. Prerequisites
