@@ -14,7 +14,7 @@ Every change follows one loop: branch off main, commit on the branch, open a pul
 ## The flow at a glance
 
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "14px"}, "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     A["main"] -->|create branch| B["your branch"]
     B -->|"commit + push"| C["pull request"]
@@ -78,7 +78,7 @@ Your branch leaves main, collects commits and comes back only after review and g
 ATF is the test suite; ServiceNow's CI/CD API lets a GitHub Action run it from outside the instance, so every pull request gets an ATF pass or fail as one of its checks.
 
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "14px"}, "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     A["Developer commits<br/>on a branch through<br/>Studio source control"] --> B["Pull request opened"]
     B --> C["GitHub Action starts"]
