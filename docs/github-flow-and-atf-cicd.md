@@ -14,13 +14,14 @@ Every change follows one loop: branch off main, commit on the branch, open a pul
 ## The flow at a glance
 
 ```mermaid
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart LR
-    A[main] -->|create branch| B[your branch]
-    B -->|commit + push| C[pull request]
-    C --> D{review + status checks}
-    D -->|changes requested / red check| B
-    D -->|approved + green| E[merge into main]
-    E -->|delete branch, pull main| A
+    A["main"] -->|create branch| B["your branch"]
+    B -->|"commit + push"| C["pull request"]
+    C --> D{"review +<br/>status checks"}
+    D -->|"changes requested<br/>or red check"| B
+    D -->|"approved + green"| E["merge into main"]
+    E -->|"delete branch,<br/>pull main"| A
 ```
 
 Your branch leaves main, collects commits and comes back only after review and green checks. Main keeps moving with teammates' merges the whole time, and review fixes loop back to the same branch.
@@ -77,16 +78,17 @@ Your branch leaves main, collects commits and comes back only after review and g
 ATF is the test suite; ServiceNow's CI/CD API lets a GitHub Action run it from outside the instance, so every pull request gets an ATF pass or fail as one of its checks.
 
 ```mermaid
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart LR
-    A[Developer commits on a branch<br/>via Studio source control] --> B[Pull request opened]
-    B --> C[GitHub Action starts]
-    C --> D[apply_changes:<br/>branch loaded into test instance]
-    D --> E[ATF suite runs in ServiceNow]
-    E --> F{Results back to GitHub}
-    F -->|any test failed| G[Red check: merge blocked]
-    F -->|all passed| H[Green check: merge allowed]
-    H --> I[Merged to main:<br/>Action runs again, scan + deploy]
-    G -->|fix on same branch| A
+    A["Developer commits<br/>on a branch through<br/>Studio source control"] --> B["Pull request opened"]
+    B --> C["GitHub Action starts"]
+    C --> D["apply_changes: branch<br/>loaded into the<br/>test instance"]
+    D --> E["ATF suite runs<br/>in ServiceNow"]
+    E --> F{"Results back<br/>to GitHub"}
+    F -->|"any test failed"| G["Red check:<br/>merge blocked"]
+    F -->|"all passed"| H["Green check:<br/>merge allowed"]
+    H --> I["Merged to main:<br/>smoke on main, publish,<br/>install to UAT"]
+    G -->|"fix on the same branch"| A
 ```
 
 GitHub hands the branch to a ServiceNow test instance, ATF runs there, and the result decides whether the pull request can merge. ServiceNow only runs the tests and reports; GitHub's branch protection is what blocks the merge.

@@ -17,13 +17,14 @@ They talk in only two places:
 2. **GitHub Action to ServiceNow:** the Action calls the test instance's CI/CD API: load this branch, run this suite, report the result.
 
 ```mermaid
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart TD
-    A["Dev instance<br/>Dev builds the fix, QA builds the tests"] -->|Studio commit| B["GitHub branch + pull request"]
-    B -->|PR opened or new push| C["GitHub Action"]
-    C -->|apply_changes, run suite| D["Test instance<br/>Loads the branch, runs ATF"]
+    A["Dev instance<br/>Dev builds the fix,<br/>QA builds the tests"] -->|Studio commit| B["GitHub branch<br/>and pull request"]
+    B -->|"PR opened or new push"| C["GitHub Action"]
+    C -->|"apply_changes,<br/>run suite"| D["Test instance<br/>loads the branch,<br/>runs ATF"]
     D -->|results| E["Pull request check<br/>green or red"]
-    E -->|approved + green| F["Merge to main"]
-    E -->|red: fix on same branch| A
+    E -->|"approved + green"| F["Merge to main"]
+    E -->|"red: fix on<br/>the same branch"| A
 ```
 
 ## The flow end to end

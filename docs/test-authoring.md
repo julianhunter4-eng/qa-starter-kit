@@ -7,15 +7,16 @@ How to write a test you can trust, and why each test fails first. This is the fu
 A test that has only ever passed proves nothing. It might check the wrong field or the wrong record, or pass whatever the app does. Seeing it go red first, for the right reason, is what earns it a place in the suite.
 
 ```mermaid
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart LR
-    A["Approved story and<br/>acceptance criteria"] --> B["Write the test<br/>from the criteria"]
-    B --> C{"Run it before<br/>the feature exists"}
-    C -- "passes" --> X["Test defect:<br/>it can't catch the gap"]
+    A["Story and<br/>acceptance criteria"] --> B["Write the test<br/>from the criteria"]
+    B --> C{"Run it before the<br/>feature is built"}
+    C -- "Passes too early" --> X["Test is broken:<br/>fix the test"]
+    C -- "Fails for the<br/>wrong reason" --> X
     X --> B
-    C -- "fails early or<br/>for another reason" --> X
-    C -- "fails at the expected step,<br/>for the expected reason" --> D["Build the feature"]
-    D --> E["Rerun: green"]
-    E --> F["PR check, then<br/>the regression suite"]
+    C -- "Fails for the<br/>right reason" --> D["Build the feature"]
+    D --> E["Rerun: passes"]
+    E --> F["PR check, then<br/>regression suite"]
 ```
 
 What a red run first gives you:

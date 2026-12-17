@@ -5,12 +5,13 @@ How to stand up an ATF merge gate from nothing: build the tests in dev, nest the
 ## The big picture
 
 ```mermaid
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart LR
-    D[Dev instance<br/>fix + tests + suites<br/>in the scoped app] -->|Link 1: Studio commits<br/>GitHub token| G[GitHub repo<br/>one branch per story]
-    G -->|Link 2: import once,<br/>then apply_changes<br/>GitHub token| T[Test instance<br/>never edited by hand]
-    A[GitHub Actions<br/>atf-gate.yml] -->|Link 3: sn_cicd API<br/>CI service account| T
-    T -->|pass / fail counts| A
-    A -->|atf-smoke check| G
+    D["Dev instance<br/>fix, tests and suites<br/>in the scoped app"] -->|"Link 1: Studio commits<br/>(GitHub token)"| G["GitHub repo<br/>one branch per story"]
+    G -->|"Link 2: import once,<br/>then apply_changes<br/>(GitHub token)"| T["Test instance<br/>never edited by hand"]
+    A["GitHub Actions<br/>atf-gate.yml"] -->|"Link 3: sn_cicd API<br/>(CI service account)"| T
+    T -->|"pass and fail counts"| A
+    A -->|"atf-smoke check"| G
 ```
 
 The order: get the instances ready, build the tests, connect the three links, add the workflow, then turn on the gate.
@@ -82,30 +83,31 @@ The rule: when a Normal change has Risk High, Justification must be filled in be
 Each box is a suite. A box inside another box has that suite in its Parent suite field.
 
 ```mermaid
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart TB
-    subgraph FR["Full Regression: runs every night (Parent suite: empty)"]
+    subgraph FR["Full Regression: runs every night, no parent"]
         direction TB
-        subgraph PG["PR Gate: runs on every pull request (Parent: Full Regression)"]
+        subgraph PG["PR Gate: runs on every PR, parent: Full Regression"]
             direction LR
-            subgraph SM["Smoke (Parent: PR Gate)"]
+            subgraph SM["Smoke, parent: PR Gate"]
                 sm1["Must-work tests,<br/>like Incident create"]
             end
-            subgraph CR["Current release (Parent: PR Gate)"]
-                subgraph CRC["Change Risk CI (Parent: Current release)"]
+            subgraph CR["Current release, parent: PR Gate"]
+                subgraph CRC["Change Risk CI, parent: Current release"]
                     t123["T1, T2, T3"]
                 end
             end
         end
-        subgraph AREAS["Area suites, each with Parent: Full Regression"]
+        subgraph AREAS["Area suites, each with parent: Full Regression"]
             direction LR
-            inc[Incident]
-            chg[Change]
-            prb[Problem]
-            cat[Catalog]
-            more[one per area]
+            inc["Incident"]
+            chg["Change"]
+            prb["Problem"]
+            cat["Catalog"]
+            more["one per area"]
         end
     end
-    subgraph QU["Quarantine: runs on nothing (Parent suite: empty)"]
+    subgraph QU["Quarantine: runs on nothing, no parent"]
         q1["Flaky tests waiting<br/>for a fix"]
     end
 ```
