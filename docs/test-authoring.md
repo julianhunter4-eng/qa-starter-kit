@@ -1,6 +1,36 @@
 # Test authoring guidelines
 
-How to write a test you can trust. This is the full version of the "fail first" rule mentioned in `CLAUDE.md`, `playbook/story-to-test.md` (step 6), `docs/playwright-setup.md` and `docs/atf-pipeline-setup.md`. For the theory (TDD and ATDD), see `docs/how-atf-tests-travel.md`.
+How to write a test you can trust, and why each test fails first. This is the full version of the "fail first" rule mentioned in `CLAUDE.md`, `playbook/story-to-test.md` (step 6), `docs/playwright-setup.md` and `docs/atf-pipeline-setup.md`. For the theory (TDD and ATDD), see `docs/how-atf-tests-travel.md`.
+
+## Why fail first
+
+A test that has only ever passed proves nothing. It might check the wrong field or the wrong record, or pass whatever the app does. Seeing it go red first, for the right reason, is what earns it a place in the suite.
+
+```mermaid
+flowchart LR
+    A["Approved story and<br/>acceptance criteria"] --> B["Write the test<br/>from the criteria"]
+    B --> C{"Run it before<br/>the feature exists"}
+    C -- "passes" --> X["Test defect:<br/>it can't catch the gap"]
+    X --> B
+    C -- "fails early or<br/>for another reason" --> X
+    C -- "fails at the expected step,<br/>for the expected reason" --> D["Build the feature"]
+    D --> E["Rerun: green"]
+    E --> F["PR check, then<br/>the regression suite"]
+```
+
+What a red run first gives you:
+
+1. **Proof the test can catch a problem.** If the feature isn't built and the test still passes, the test is broken. You find out now, not months later when a real defect slips past it.
+2. **Proof it fails for the right reason.** The failure should match the missing requirement. In the worked example, the first failure was at step 3, a test defect (the test set a field the Change Model locks). After that fix it failed at step 5 with "Justification not mandatory", which is exactly the rule the story asked for. That's the failure you want.
+3. **A test of what was asked for, not of what got built.** Tests written after the code tend to copy what the code does, defects included. Writing the test from the acceptance criteria first keeps it tied to the requirement.
+4. **A clear definition of done.** The feature is built until the test turns green. Nobody has to guess whether the story is finished, and nothing extra gets built.
+5. **Gaps in the requirement, found early.** If you can't write a test that fails, the acceptance criteria are probably too vague. Fix them in refinement, before anyone builds the wrong thing.
+6. **A suite you can trust later.** Every test in it has been seen to fail. When one goes red six months from now, people treat it as a real break, not noise.
+7. **Testing that keeps up.** Each test is ready when its feature is, and CI runs it on the pull request. Coverage grows with every story instead of waiting for a test phase, so testing stops being the bottleneck, even in agile.
+
+The question that ties it together, from `playbook/debugging-a-failing-test.md`: "If I fixed the app, would this test pass with no test changes?" A test that failed first for the right reason already answers yes.
+
+**When you can't fail first** (an existing feature with no test): break it on purpose, as Rule 1 below explains.
 
 ## When to write the test: first or after
 
