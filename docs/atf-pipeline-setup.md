@@ -5,7 +5,7 @@ How to stand up an ATF merge gate from nothing: build the tests in dev, nest the
 ## The big picture
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart LR
     D["Dev instance<br/>fix, tests and suites<br/>in the scoped app"] -->|"Link 1: Studio commits<br/>(GitHub token)"| G["GitHub repo<br/>one branch per story"]
     G -->|"Link 2: import once,<br/>then apply_changes<br/>(GitHub token)"| T["Test instance<br/>never edited by hand"]
@@ -83,7 +83,7 @@ The rule: when a Normal change has Risk High, Justification must be filled in be
 Each box is a suite. A box inside another box has that suite in its Parent suite field.
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart TB
     subgraph FR["Full Regression: runs every night, no parent"]
         direction TB

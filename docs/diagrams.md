@@ -7,7 +7,7 @@ Eight pictures of the test approach in this kit. GitHub draws them from the Merm
 The path every change takes. Details: `docs/test-strategy-template.md`, `docs/ci-pipelines.md`, `templates/atf-pipeline/`.
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart LR
     A["1. Story and<br/>acceptance criteria"] --> B["2. Risk and<br/>strategy"]
     B --> C["3. Test plan"]
@@ -23,7 +23,7 @@ flowchart LR
 Test at the lowest layer that can prove the behaviour. Details: `docs/test-strategy-template.md`.
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart TB
     U["UAT<br/>business sign-off against<br/>the acceptance criteria"]
     P["Playwright UI and API<br/>smoke on every PR,<br/>full browser matrix nightly"]
@@ -37,7 +37,7 @@ flowchart TB
 The rules every test and pipeline follows. Details: `CLAUDE.md`.
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart LR
     R(("Guardrails"))
     R --> G1["Impersonate a realistic role<br/>such as itil, never admin"]
@@ -55,7 +55,7 @@ flowchart LR
 How ATF suites nest. Details: `templates/test-naming.md`, `docs/atf-pipeline-setup.md`.
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart TB
     FR["Full Regression<br/>nightly, before a release,<br/>after an upgrade"]
     PG["PR Gate"]
@@ -83,7 +83,7 @@ flowchart TB
 How much testing a change gets. Details: `docs/test-strategy-template.md`, `templates/test-strategy.md`.
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart LR
     A["Find the risks"] --> B["Score impact<br/>x likelihood"]
     B --> C{"Risk level"}
@@ -102,7 +102,7 @@ flowchart LR
 What the GitHub Actions workflow in `ci/atf-suite.yml` does on each run. Details: `ci/README.md`, `docs/ci-pipelines.md`.
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart LR
     T["Trigger"] -- "pull request or<br/>push to main" --> CH{"Changed files<br/>affect the instance?"}
     T -- "manual run" --> ST
@@ -120,7 +120,7 @@ Runs queue one at a time (a concurrency group), so two suites never run on the s
 How the `atf-from-story` skill fits into review. Details: `skills/atf-from-story/SKILL.md`, `examples/change-risk-justification/`.
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart TB
     R["Requirement"] --> D["Skill drafts the story<br/>and acceptance criteria<br/>(reads the instance<br/>read-only)"]
     D --> V{"Reviewer: one<br/>behaviour per<br/>criterion?"}
@@ -140,7 +140,7 @@ flowchart TB
 Accounts and roles for the pipeline. Details: `ci/README.md`, `docs/atf-pipeline-setup.md`.
 
 ```mermaid
-%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "themeVariables": {"fontSize": "14px"}, "themeCSS": ".edgeLabel rect { opacity: 1 !important; }", "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 400}}}%%
 flowchart TB
     GS["GitHub secrets<br/>the only place<br/>CI passwords live"]
     CI["CI ATF user<br/>sn_cicd.sys_ci_automation<br/>+ atf_test_designer<br/>runs suites, can't change<br/>Business Rules or UI Policies<br/>impersonates an itil<br/>test user, never admin"]
